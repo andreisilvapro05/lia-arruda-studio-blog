@@ -194,3 +194,31 @@
   .post__top .post__head { padding: 0; max-width: none; }
 }
 .post__top + .bwrap--post { padding-top: var(--s4); }
+
+/* Cards: miniatura 4:3, categoria sobre a foto, 3 por linha no desktop */
+.pcard__media { position: relative; }
+.pcard__img { aspect-ratio: 4 / 3; }
+.pcard__img img { object-position: 50% 25%; }
+.pcard__chip { position: absolute; top: 12px; left: 12px; box-shadow: 0 1px 2px rgba(54, 33, 35, .18); }
+.pcard { gap: 14px; }
+.pcard__t { font-size: clamp(1.3rem, 1.6vw, 1.5rem); }
+.pcard__x { font-size: .9375rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.grid { gap: var(--s4) var(--s3); }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) {
+  .bwrap .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bwrap { grid-template-columns: minmax(0, 1fr) 260px; gap: var(--s5); }
+}
+/* destaque: foto horizontal, não domina a página */
+.pcard--big .pcard__img { aspect-ratio: 16 / 10; }
+@media (min-width: 900px) { .pcard--big { grid-template-columns: 1fr 1fr; } .pcard--big .pcard__img img { object-position: 50% 20%; } }
+.pcard--big .pcard__t { font-size: clamp(2rem, 3.4vw, 3rem); }
+.pcard--big .pcard__x { -webkit-line-clamp: unset; display: block; }
+
+/* Cabeçalho da lista compacto: os posts aparecem logo */
+.bhead { padding: var(--s4) var(--g) var(--s3); }
+.bhead__t { font-size: clamp(2.2rem, 4.6vw, 3.8rem); margin-top: var(--s2); }
+.bhead__lede { margin-top: var(--s2); font-size: 1.0625rem; }
+.bhead__tools { margin-top: var(--s3); }
+.bwrap { padding-top: var(--s4); }
+@media (min-width: 1440px) { .bwrap .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

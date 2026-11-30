@@ -5,7 +5,7 @@
 const SITE = "Lia Arruda Studio";
 const BLOG = "Diário do estúdio";
 const BRAND = "Lia Arruda"; // sufixo curto do title, para caber em ~60 caracteres
-const PER_PAGE = 6;
+const PER_PAGE = 12;
 const WA = "https://wa.me/5511900000000?text=Oi%2C%20Lia!%20Vim%20pelo%20blog%20e%20quero%20saber%20sobre%20o%20Ensaio%20Editorial.";
 const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 
@@ -100,7 +100,7 @@ ${o.articleMeta || ""}
 <link rel="preload" href="/assets/fonts/creato-regular.woff2" as="font" type="font/woff2" crossorigin>
 ${o.preloadImage ? `<link rel="preload" as="image" href="${esc(o.preloadImage)}" fetchpriority="high">` : ""}
 <link rel="stylesheet" href="/assets/css/style.css?v=7">
-<link rel="stylesheet" href="/assets/css/blog.css?v=8">
+<link rel="stylesheet" href="/assets/css/blog.css?v=10">
 ${jsonld}
 </head>
 <body class="blog-page">
@@ -141,9 +141,11 @@ function breadcrumbLd(origin, items) {
 function card(p, { h = "h2", eager = false, big = false } = {}) {
   const src = big ? p.cover : p.cover.replace(/-(1000|1400|900)\.webp$/, (m, n) => (n === "900" ? "-500.webp" : n === "1400" ? "-800.webp" : "-600.webp"));
   return `<article class="pcard${big ? " pcard--big" : ""}">
-  <a class="pcard__img" href="/blog/${p.slug}" tabindex="-1" aria-hidden="true"><img src="${esc(src)}" alt="" width="600" height="750" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></a>
+  <div class="pcard__media">
+    <a class="pcard__img" href="/blog/${p.slug}" tabindex="-1" aria-hidden="true"><img src="${esc(src)}" alt="" width="600" height="450" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></a>
+    <a class="chip pcard__chip" href="/blog/categoria/${p.cat_slug}" style="--tone:${p.cat_tone}">${esc(p.cat_name)}</a>
+  </div>
   <div class="pcard__body">
-    <a class="chip" href="/blog/categoria/${p.cat_slug}" style="--tone:${p.cat_tone}">${esc(p.cat_name)}</a>
     <${h} class="pcard__t"><a href="/blog/${p.slug}">${esc(p.title)}</a></${h}>
     <p class="pcard__x">${esc(p.excerpt)}</p>
     <p class="meta"><time datetime="${iso(p.published_at)}">${dataBR(p.published_at)}</time> · ${minutos(p.content_html)} min de leitura</p>
@@ -160,9 +162,9 @@ function searchForm(q = "", id = "q") {
 </form>`;
 }
 
-function sidebar(sb, { currentSlug } = {}) {
+function sidebar(sb, { currentSlug, noSearch } = {}) {
   return `<aside class="side" aria-label="Mais do blog">
-  <section class="side__box">${searchForm("", "q-side")}</section>
+  ${noSearch ? "" : `<section class="side__box">${searchForm("", "q-side")}</section>`}
   <section class="side__box"><h2 class="side__h">Categorias</h2><ul class="side__cats">${sb.cats
     .map((c) => `<li><a href="/blog/categoria/${c.slug}">${esc(c.name)}</a><span>${c.n}</span></li>`)
     .join("")}</ul></section>
@@ -219,8 +221,8 @@ async function listing(env, url, { category, tag, page = 1 }) {
   const [catsRes, sb] = await Promise.all([env.DB.prepare(`SELECT slug, name FROM categories ORDER BY name`).all(), sidebarData(env)]);
 
   const isHome = !category && !tag && page === 1;
-  const featured = isHome ? posts[0] : null;
-  const rest = isHome ? posts.slice(1) : posts;
+  const featured = null; // grade direta, sem destaque grande
+  const rest = posts;
   const canonical = origin + (page === 1 ? base : `${base}/pagina/${page}`);
   const suffix = page > 1 ? ` (página ${page})` : "";
 
@@ -237,7 +239,7 @@ async function listing(env, url, { category, tag, page = 1 }) {
 ${featured ? `<section class="featured" aria-label="Artigo em destaque">${card(featured, { h: "h2", eager: true, big: true })}</section>` : ""}
 <div class="bwrap">
   <section class="grid" aria-label="Artigos">${rest.length ? rest.map((p, i) => card(p, { eager: !featured && i < 2 })).join("") : `<p class="empty">Nenhum artigo publicado aqui ainda.</p>`}</section>
-  ${sidebar(sb)}
+  ${sidebar(sb, { noSearch: true })}
 </div>
 ${pagination(base, page, pages)}
 ${LEAD}`;
@@ -400,7 +402,7 @@ async function search(env, url) {
 </section>
 <div class="bwrap">
   <section class="grid" aria-label="Resultados">${posts.map((p) => card(p)).join("")}</section>
-  ${sidebar(sb)}
+  ${sidebar(sb, { noSearch: true })}
 </div>`;
   return html(layout({
     origin, section: "blog", canonical: `${origin}/blog/busca`, robots: "noindex, follow",

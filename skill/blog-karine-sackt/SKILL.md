@@ -36,7 +36,9 @@ Copie a estrutura dela em vez de começar do zero.
 | Feed | `/blog/feed.xml` | RSS 2.0 |
 | Sitemap | `/sitemap.xml` | gerado do banco, com `lastmod` |
 
-**Card de post:** imagem 4:5, etiqueta da categoria colorida, título (h2 na lista, h3 em "Leia também"), resumo, data por extenso, tempo de leitura e o link "Ler o artigo".
+**Lista em grade, não em lista:** sem post em destaque gigante. Todos os posts entram direto na grade, 3 por linha com a lateral (4 a partir de 1440px, 2 no tablet, 1 no celular), 12 por página, e o cabeçalho da lista é compacto (h1 de até cerca de 60px) para os posts aparecerem na primeira tela. A busca aparece uma vez só: no topo da lista, não repetida na lateral.
+
+**Card de post:** miniatura 4:3 (nunca vertical grande), categoria em pílula **sobre a foto** no canto superior esquerdo, título, resumo cortado em 3 linhas, etiqueta da categoria colorida, título (h2 na lista, h3 em "Leia também"), resumo, data por extenso, tempo de leitura e o link "Ler o artigo".
 
 **Post:** breadcrumb, etiqueta da categoria, h1, linha de apoio, autor com foto, data de publicação e de atualização (só quando forem diferentes), tempo de leitura, capa, sumário (quando há 3 ou mais h2), texto, perguntas frequentes, tags, compartilhar (WhatsApp, LinkedIn, Pinterest, copiar link), caixa do autor, artigo anterior e próximo, bloco de material gratuito, "Leia também" (mesma categoria primeiro).
 
@@ -96,6 +98,7 @@ Regras:
 - Pasta de deploy sem as imagens do blog (só tinha as fotos da home), o que dá erro 404 nas capas.
 - Consulta SQL montada com `LIMIT` duas vezes ou comentário `--`, o que quebra o número de parâmetros no D1.
 - Sumário ou elemento fixo cobrindo o texto.
+- Miniatura vertical grande ou só 2 posts por linha na lista (a Karine reprovou: mostra pouco conteúdo).
 - Capa gigante em largura total no topo do post (a Karine reprovou: deixa a leitura pouco direta).
 - Mais de 2 CTAs dentro do texto, ou CTA fixo aparecendo junto do bloco final.
 - Número inventado no CTA ("6 datas abertas") que ninguém atualiza. Use dado real ou tire.
