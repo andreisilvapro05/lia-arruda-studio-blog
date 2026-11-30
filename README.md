@@ -40,8 +40,10 @@ Endereço: `/admin` (Sveltia CMS, em português).
 
 ### Como entrar
 
-- **Token (mais simples):** no GitHub, crie um token fine-grained só para este repositório com permissão *Contents: Read and write*. No painel, clique em "Entrar usando token de acesso".
-- **Botão "Entrar com GitHub":** precisa de um app OAuth do GitHub e do autenticador do Sveltia num Worker da Cloudflare (`sveltia-cms-auth`). Depois, acrescente `base_url` no `backend` do `public/admin/config.yml`.
+Login por **usuário e senha, sem conta no GitHub**, pelo [Sveltia CMS Additions](https://sveltiacms.app/en/docs/additions), um Worker separado na Cloudflare (`lia-arruda-painel-login`, plano grátis). O `config.yml` aponta para ele com `auth_type: additions` e `base_url`.
+
+1. Primeira vez: em `/admin`, clique em "Usar Segredo de Administrador" e cole o `ADMIN_SECRET` do Worker. O assistente cria a conta de administrador e um app do GitHub; instale o app **só neste repositório**.
+2. Em Administração > Usuários, crie o usuário do cliente (papel Editor). O painel mostra uma senha temporária; o cliente troca no primeiro acesso.
 
 ### Publicação automática
 

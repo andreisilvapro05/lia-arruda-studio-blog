@@ -4,6 +4,9 @@ backend:
   name: github
   repo: andreisilvapro05/lia-arruda-studio-blog
   branch: main
+  # Login por usuário e senha (sem conta no GitHub) pelo Sveltia CMS Additions, Worker próprio na Cloudflare
+  auth_type: additions
+  base_url: https://lia-arruda-painel-login.fysilabdigital.workers.dev
   commit_messages:
     create: 'Blog: cria "{{slug}}" (painel)'
     update: 'Blog: atualiza "{{slug}}" (painel)'
