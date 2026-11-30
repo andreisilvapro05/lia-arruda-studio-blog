@@ -86,6 +86,10 @@ Regras:
 
 ## 2.3 Diretrizes visuais da Karine (valem para o blog)
 
+- **Respeite a grade:** uma largura única de conteúdo (`--wrap: 1240px`) para todas as seções do blog: topo da lista, grade, lateral, material gratuito, "Leia também" e paginação. Faixas de fundo podem ir de ponta a ponta, mas o conteúdo dentro delas começa e termina nas mesmas margens. Use `padding-inline: max(var(--g), calc((100% - var(--wrap)) / 2))`. Confira medindo o `left` e o `right` de cada seção com JS em 1366 e 1600px.
+- **Post em duas colunas desde o topo:** caminho de navegação, categoria, título, linha de apoio, autor (foto, nome e cargo) à esquerda com data, atualização e tempo de leitura à direita (com ícones), e a capa 16:9 com cantos de 16px, tudo dentro da coluna do texto, com a lateral ao lado desde a primeira tela. O texto e a lateral ficam próximos, sem vão no meio.
+- **3 por linha:** lista e "Leia também" com 3 cards por linha no desktop, em qualquer largura de tela (nunca 4, nunca 2).
+
 - Mesmas fontes, tokens de cor, cabeçalho e rodapé do site. O blog não pode parecer um tema à parte.
 - **Celular: a foto vem antes do texto** nos blocos de foto com texto.
 - Cada categoria tem uma cor (`tone`) usada na etiqueta. A cor de ação aparece só nos botões, e os CTAs dentro do texto usam as cores de bloco da marca (azul no meio, manteiga no fim).

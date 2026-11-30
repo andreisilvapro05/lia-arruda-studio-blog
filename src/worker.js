@@ -100,7 +100,7 @@ ${o.articleMeta || ""}
 <link rel="preload" href="/assets/fonts/creato-regular.woff2" as="font" type="font/woff2" crossorigin>
 ${o.preloadImage ? `<link rel="preload" as="image" href="${esc(o.preloadImage)}" fetchpriority="high">` : ""}
 <link rel="stylesheet" href="/assets/css/style.css?v=7">
-<link rel="stylesheet" href="/assets/css/blog.css?v=12">
+<link rel="stylesheet" href="/assets/css/blog.css?v=18">
 ${jsonld}
 </head>
 <body class="blog-page">
@@ -311,6 +311,8 @@ async function post(env, url, slug) {
 
   const body = `
 <article class="post" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="bwrap bwrap--post">
+    <div class="post__main">
   <div class="post__top">
   <header class="post__head">
     ${breadcrumb(crumbs)}
@@ -318,15 +320,19 @@ async function post(env, url, slug) {
     <h1 class="post__t" itemprop="headline">${esc(p.title)}</h1>
     <p class="post__lede" itemprop="description">${esc(p.excerpt)}</p>
     <div class="byline">
-      <img src="${esc(authorRow.avatar)}" alt="" width="48" height="48">
-      <p>Por <a href="/blog/autor/${authorRow.slug}" rel="author" itemprop="author">${esc(authorRow.name)}</a><br>
-      <span>Publicado em <time datetime="${iso(p.published_at)}" itemprop="datePublished">${dataBR(p.published_at)}</time>${updated ? ` · atualizado em <time datetime="${iso(p.updated_at)}" itemprop="dateModified">${dataBR(p.updated_at)}</time>` : ""} · ${minutos(p.content_html)} min de leitura</span></p>
+      <div class="byline__who">
+        <img src="${esc(authorRow.avatar)}" alt="" width="56" height="56">
+        <p><a href="/blog/autor/${authorRow.slug}" rel="author" itemprop="author">${esc(authorRow.name)}</a><span>${esc(authorRow.role)}</span></p>
+      </div>
+      <ul class="byline__meta">
+        <li><time datetime="${iso(p.published_at)}" itemprop="datePublished">${dataBR(p.published_at)}</time><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></li>
+        ${updated ? `<li>Atualizado em <time datetime="${iso(p.updated_at)}" itemprop="dateModified">${dataBR(p.updated_at)}</time></li>` : ""}
+        <li>${minutos(p.content_html)} min de leitura<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></li>
+      </ul>
     </div>
   </header>
   <figure class="post__cover"><img src="${esc(p.cover)}" alt="${esc(p.cover_alt)}" width="1000" height="1250" fetchpriority="high" itemprop="image"></figure>
   </div>
-  <div class="bwrap bwrap--post">
-    <div class="post__main">
       ${toc.length > 2 ? `<nav class="toc" aria-label="Neste artigo"><p class="toc__h">Neste artigo</p><ol>${toc.map((x) => `<li><a href="#${x.id}">${x.t}</a></li>`).join("")}</ol></nav>` : ""}
       <div class="prose" itemprop="articleBody">${body2}</div>
       ${tags.length ? `<div class="post__tags"><p class="sr">Tags</p><ul class="tags">${tags.map((t) => `<li><a href="/blog/tag/${t.slug}" rel="tag">${esc(t.name)}</a></li>`).join("")}</ul></div>` : ""}
