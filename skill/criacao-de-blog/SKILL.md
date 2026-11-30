@@ -1,0 +1,111 @@
+---
+name: criacao-de-blog
+description: Criar um blog completo com SEO dentro de um site (Cloudflare Workers + D1, ou adaptar para outro host), seguindo as normas da Karine/Fysi. Use quando pedirem "criar um blog", "adicionar blog no site", "página de artigos", "página de categorias", "busca do blog", "post com últimos artigos e tags", "blog com SEO", ou quando um site de cliente precisar de blog. Depois do blog no ar, a skill conduz as etapas de finalização, nesta ordem: mapa de calor (Microsoft Clarity), otimização de títulos e descrições, e SEO de negócio local.
+---
+
+# Criação de blog com SEO
+
+Referência pronta (código completo): https://github.com/andreisilvapro05/lia-arruda-studio-blog
+Copie a estrutura dela em vez de começar do zero.
+
+## Regras de trabalho
+
+- Execute sem parar para perguntar. Só pergunte o que não dá para desfazer ou muda o escopo: o domínio final, a conta do GitHub e se o blog substitui um projeto já publicado.
+- Nunca publique por cima de outro projeto. Antes de `wrangler deploy`, confira o `name` do `wrangler.jsonc` da pasta atual. Nunca rode o wrangler na pasta home, que pode ter o `wrangler.jsonc` de outro site.
+- O blog segue o visual do site: os mesmos tokens de cor, as mesmas fontes, o mesmo cabeçalho e rodapé. Combine com a skill `landing-sem-cara-de-ia` para a copy dos posts e o visual.
+- Teste local (`wrangler dev`) e tire print no desktop (1366) e no celular (390) antes de publicar. Confira se nada vaza na lateral (`scrollWidth === innerWidth`).
+
+## 1. Arquitetura
+
+- **Cloudflare Workers + D1** (padrão): o Worker gera o HTML no servidor e só responde `/blog`, `/blog/*` e `/sitemap.xml` (`run_worker_first`). O resto do site sai da pasta `public` como arquivo estático.
+- Tabelas: `authors`, `categories` (com `tone` = cor da etiqueta), `tags`, `posts` (com `seo_title`, `seo_description`, `status`, `featured`, `published_at`, `updated_at`) e `post_tags`.
+- O banco já fica pronto para um painel `/admin` depois.
+- Imagens do blog precisam estar na pasta publicada. A pasta de deploy costuma ter só as fotos da home: copie as capas e as versões menores (600/800) que os cards usam.
+
+## 2. Páginas obrigatórias
+
+| Página | Rota | O que precisa ter |
+|---|---|---|
+| Lista | `/blog`, `/blog/pagina/N` | h1, texto de apoio, filtro de categorias em pílula, busca, post em destaque (o mais recente), grade de cards, barra lateral, paginação |
+| Categoria | `/blog/categoria/slug` | h1 com o nome, descrição própria, mesma grade |
+| Tag | `/blog/tag/slug` | igual à categoria |
+| Busca | `/blog/busca?q=` | contagem de resultados (`role="status"`), mensagem útil quando vazio, `noindex, follow` |
+| Post | `/blog/slug` | ver abaixo |
+| Autor | `/blog/autor/slug` | foto, cargo, biografia, artigos |
+| 404 | qualquer rota inválida | status 404 de verdade, busca e últimos artigos |
+| Feed | `/blog/feed.xml` | RSS 2.0 |
+| Sitemap | `/sitemap.xml` | gerado do banco, com `lastmod` |
+
+**Card de post:** imagem 4:5, etiqueta da categoria colorida, título (h2 na lista, h3 em "Leia também"), resumo, data por extenso, tempo de leitura e o link "Ler o artigo".
+
+**Post:** breadcrumb, etiqueta da categoria, h1, linha de apoio, autor com foto, data de publicação e de atualização (só quando forem diferentes), tempo de leitura, capa, sumário (quando há 3 ou mais h2), texto, perguntas frequentes, tags, compartilhar (WhatsApp, LinkedIn, Pinterest, copiar link), caixa do autor, artigo anterior e próximo, bloco de material gratuito, "Leia também" (mesma categoria primeiro).
+
+**Barra lateral:** busca, categorias com contagem, 3 últimos artigos com miniatura, tags e um CTA na cor de destaque.
+
+**Material gratuito (captação de contato):** bloco escuro na lista e no fim do post. A oferta precisa ser concreta, por exemplo "Checklist do ensaio", e o botão diz o que acontece ("Quero o checklist", e a entrega é pelo WhatsApp).
+
+Referência de mercado conferida: escoladeseo.com/blog. Ela tem material gratuito, perguntas frequentes no post e "Leia mais". O nosso padrão cobre isso e acrescenta sumário, relacionados, tags e barra lateral.
+
+## 3. Normas de SEO (checar em todas as páginas)
+
+- HTML gerado no servidor. Nada de conteúdo que só aparece com JavaScript.
+- `title` com até cerca de 60 caracteres e `meta description` de 120 a 160, únicos por página. O post usa `seo_title`/`seo_description` quando existirem. Página 2 ou mais leva "(página N)" no title.
+- `canonical` absoluto em todas as páginas. A busca aponta para `/blog/busca`, sem o `q`.
+- `robots`: `index, follow, max-image-preview:large`. Busca, 404 e tags com menos de 2 posts ficam com `noindex, follow` ou fora do sitemap.
+- Um h1 por página e h2/h3 em ordem. Os h2 do post ganham `id` para o sumário.
+- JSON-LD: `BlogPosting` (headline, description, image, datePublished, dateModified, author Person com url, publisher com logo, mainEntityOfPage, articleSection, keywords, wordCount), `BreadcrumbList`, `FAQPage` (gerado dos h3 com pergunta dentro da seção "Perguntas frequentes"), `Blog`/`CollectionPage` nas listas e `ProfilePage` no autor.
+- Open Graph completo, `og:type=article`, `article:published_time`, `modified_time`, `section` e `tag`.
+- `<link rel="alternate" type="application/rss+xml">` no head.
+- Imagens: `alt` que descreve **o que aparece de verdade na foto** (abra a imagem antes de escrever), `width`/`height`, `fetchpriority="high"` na capa e `loading="lazy"` no resto.
+- Links internos no texto entre posts relacionados.
+- `robots.txt` com a linha `Sitemap:` apontando para o domínio publicado.
+- Se o site existe em dois domínios, defina um principal e use os canonicals de forma consistente.
+
+## 4. Conteúdo dos posts
+
+- Escreva na voz da marca, com a regra da skill `landing-sem-cara-de-ia`: números tortos, nomes próprios, uma opinião, nada de "transformar/jornada/não é apenas".
+- Cada post tem uma busca principal, que entra no title, no h1, no primeiro parágrafo e num h2.
+- Seção "Perguntas frequentes" com 2 ou 3 h3 em forma de pergunta, cada um seguido de um parágrafo de resposta (é dela que sai o FAQPage).
+- Mínimo de 3 categorias e 6 posts para a lista não parecer vazia.
+- No SQL, evite apóstrofos ou escape com aspas duplicadas (`''`).
+
+## 5. Publicar e versionar
+
+1. `wrangler d1 create`, depois `execute --remote` com o schema e o seed, depois `wrangler deploy`.
+2. Confira com curl: todas as rotas com 200, rota inválida com 404, canonical, robots da busca e JSON-LD do post.
+3. Acrescente o link "Blog" no menu e no rodapé do site.
+4. GitHub: `.gitignore` com `.wrangler/`, `node_modules/` e prints. Escreva um README para alunos (rotas, SEO incluído, como rodar e como publicar). Crie com `gh repo create NOME --public --source . --push`. Antes, confira em qual conta o `gh` está logado (`gh auth status`) e avise se não for a conta esperada.
+
+## 6. Depois do blog no ar: finalização (nesta ordem)
+
+### 6.1 Mapa de calor: Microsoft Clarity
+- Conta da Fysi Lab Digital, um projeto por cliente, setor Serviços B2C.
+- Instale o script no `<head>` do layout do Worker **e** no `index.html`, para cobrir o site e o blog. Use o mesmo ID nos dois, nunca dois projetos na mesma página.
+- Adicione o e-mail do cliente em Configurações > Equipe > Adicionar membro (função Membro) e confira que aparece como Pendente.
+- Em projeto de estudo, só instale se a Karine pedir.
+
+### 6.2 Otimizar títulos e descrições
+- Liste title, description e h1 de todas as URLs do sitemap (curl + grep).
+- Uma busca principal por página, sem duas páginas disputando a mesma busca.
+- Title até cerca de 60 caracteres, com a busca no começo e a marca no fim. Description de 120 a 160 caracteres, com o benefício e um detalhe concreto (cidade, prazo, número). Nunca comece com negativa.
+- Atualize `seo_title`/`seo_description` no D1 com `wrangler d1 execute --remote --command "UPDATE posts SET ..."`. Não precisa de deploy.
+
+### 6.3 SEO de negócio local
+- JSON-LD `LocalBusiness` (ou o subtipo certo) na home, com nome, endereço completo, `geo`, telefone, horário, `priceRange`, `sameAs` (redes) e `areaServed`.
+- O NAP (nome, endereço, telefone) tem que ser igual no rodapé, no schema e no Perfil da Empresa no Google.
+- Cidade e bairro no title da home e em pelo menos um h2. Posts com recorte local quando fizer sentido ("ensaio fotográfico na Vila Madalena").
+- Link para o Google Maps no rodapé, sem emoji de seta.
+- Search Console: verificar o domínio, enviar o `/sitemap.xml` e pedir indexação do `/blog` e do post mais novo.
+
+## Checklist final
+
+1. Todas as rotas da tabela respondem 200, e uma rota inválida responde 404?
+2. Cada página tem title, description e canonical únicos?
+3. Busca e 404 estão com `noindex`?
+4. O post tem BlogPosting, BreadcrumbList e (se houver) FAQPage válidos?
+5. O sitemap lista home, blog, posts e categorias com `lastmod`?
+6. Os alts descrevem a foto de verdade? Nenhuma capa repetida entre posts?
+7. Funciona no celular sem rolagem lateral?
+8. O link "Blog" está no menu e no rodapé do site?
+9. O repositório tem README e `.gitignore`, sem segredos?
+10. Clarity, títulos e negócio local foram feitos ou estão listados como próximo passo?
