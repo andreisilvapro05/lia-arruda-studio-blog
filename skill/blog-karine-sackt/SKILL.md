@@ -17,6 +17,12 @@ Copie a estrutura dela em vez de começar do zero.
 
 ## 1. Arquitetura
 
+**Padrão atual (sem banco):** posts em Markdown no GitHub (`content/posts`), painel Sveltia CMS em `/admin` e Workers Builds publicando a cada commit. `scripts/build-content.mjs` gera o JSON que o Worker lê. Use banco (D1) só se o cliente precisar de algo que arquivo não resolve.
+
+**Painel com assistente de SEO:** `public/admin/seo-preview.js` registra uma prévia (`CMS.registerPreviewTemplate`, React 19 via `h`/`createClass`) com nota de 0 a 100 pelas 12 regras da skill `painel-de-edicao` (Ótimo ≥ 80, Pode melhorar ≥ 50, Precisa de atenção < 50), cada uma com "como fazer" e "por quê" em português simples, mais prévia do Google, extras que não mudam a nota e posts sugeridos para linkar. O tamanho do título conta o sufixo da marca que vai para o `<title>`. Visual do painel no padrão Fysi (cinza `#F4F4F5`, Inter, cards brancos).
+
+**Versão anterior (referência):**
+
 - **Cloudflare Workers + D1** (padrão): o Worker gera o HTML no servidor e só responde `/blog`, `/blog/*` e `/sitemap.xml` (`run_worker_first`). O resto do site sai da pasta `public` como arquivo estático.
 - Tabelas: `authors`, `categories` (com `tone` = cor da etiqueta), `tags`, `posts` (com `seo_title`, `seo_description`, `status`, `featured`, `published_at`, `updated_at`) e `post_tags`.
 - O banco já fica pronto para um painel `/admin` depois.

@@ -1,0 +1,22 @@
+{
+  "categorias": [
+    {
+      "slug": "marca-pessoal",
+      "name": "Marca pessoal",
+      "description": "Como usar o retrato para vender o seu trabalho: foto para LinkedIn, site, palestra e imprensa, com casos reais de clientes do estúdio em São Paulo.",
+      "tone": "#B1C8EA"
+    },
+    {
+      "slug": "preparacao",
+      "name": "Preparação para o ensaio",
+      "description": "Roupa, cabelo, maquiagem, o que levar e o que fazer na semana antes do set. Tudo o que deixa o seu ensaio fotográfico mais leve e mais rápido.",
+      "tone": "#D7D4B1"
+    },
+    {
+      "slug": "bastidores",
+      "name": "Bastidores",
+      "description": "Como o estúdio trabalha por dentro: pauta, set, seleção, edição e entrega das fotos, com prazos e números reais, sem segredo de fotógrafa.",
+      "tone": "#D9BBA9"
+    }
+  ]
+}

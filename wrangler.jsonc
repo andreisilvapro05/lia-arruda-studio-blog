@@ -2,12 +2,11 @@
   "name": "lia-arruda-studio",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-13",
+  // Antes de publicar, transforma os posts (content/*.md) em JSON para o Worker
+  "build": { "command": "npm run build" },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": ["/blog", "/blog/*", "/sitemap.xml"]
-  },
-  "d1_databases": [
-    { "binding": "DB", "database_name": "lia-arruda-blog", "database_id": "85dcefc8-f85f-4e38-bb08-a98125cea175" }
-  ]
+  }
 }

@@ -1,0 +1,113 @@
+# Painel do blog (Sveltia CMS). Os posts ficam no GitHub como arquivos Markdown.
+# Ao salvar, o CMS faz um commit no repositório; a Cloudflare publica o site de novo sozinha.
+backend:
+  name: github
+  repo: andreisilvapro05/lia-arruda-studio-blog
+  branch: main
+  commit_messages:
+    create: 'Blog: cria "{{slug}}" (painel)'
+    update: 'Blog: atualiza "{{slug}}" (painel)'
+    delete: 'Blog: exclui "{{slug}}" (painel)'
+    uploadMedia: 'Blog: envia imagem {{path}} (painel)'
+    deleteMedia: 'Blog: apaga imagem {{path}} (painel)'
+
+app_title: Painel do blog · Lia Arruda Studio
+site_url: https://lia-arruda-studio.fysilabdigital.workers.dev
+display_url: https://lia-arruda-studio.fysilabdigital.workers.dev/blog
+logo:
+  src: /favicon.svg
+  show_in_header: true
+
+media_folder: public/assets/img/blog
+public_folder: /assets/img/blog
+media_libraries:
+  default:
+    config:
+      transformations:
+        raster_image: { format: webp, quality: 82, width: 1600, height: 1600 }
+
+collections:
+  - name: posts
+    label: Posts do blog
+    label_singular: Post
+    description: Escreva aqui. O quadro "Assistente de SEO", na prévia ao lado, mostra o que melhorar antes de publicar.
+    folder: content/posts
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    identifier_field: title
+    summary: "{{title}} · {{status}}"
+    sortable_fields: { fields: [published_at, title], default: { field: published_at, direction: descending } }
+    view_filters:
+      - { label: Publicados, field: status, pattern: published }
+      - { label: Rascunhos, field: status, pattern: draft }
+    preview_path: blog/{{fields.slug}}
+    fields:
+      - { name: title, label: Título do post, widget: string, hint: "O título grande do post. Coloque a palavra-chave nele." }
+      - { name: focus_keyword, label: Palavra-chave principal, widget: string, required: false, hint: "O que a pessoa digita no Google para achar este post. Ex.: o que vestir no ensaio" }
+      - { name: excerpt, label: Resumo, widget: text, hint: "1 ou 2 frases. Aparece no card do blog e embaixo do título." }
+      - name: body
+        label: Texto
+        widget: markdown
+        hint: "Use Título 2 para dividir o texto em partes. No fim, crie a parte “Perguntas frequentes” com perguntas em Título 3."
+      - { name: cover, label: Imagem de capa, widget: image, hint: "Foto horizontal de preferência. O painel reduz e converte para WEBP sozinho." }
+      - { name: cover_alt, label: Descrição da imagem de capa, widget: string, hint: "Descreva o que aparece na foto, como para alguém que não pode ver." }
+      - name: category
+        label: Categoria
+        widget: relation
+        collection: config
+        file: categorias
+        value_field: categorias.*.slug
+        display_fields: [categorias.*.name]
+        search_fields: [categorias.*.name]
+      - name: author
+        label: Autor
+        widget: relation
+        collection: config
+        file: autores
+        value_field: autores.*.slug
+        display_fields: [autores.*.name]
+        search_fields: [autores.*.name]
+      - { name: tags, label: Tags, widget: list, required: false, hint: "Uma palavra ou expressão por item. Ex.: Roupa, LinkedIn" }
+      - { name: seo_title, label: Título para o Google, widget: string, required: false, hint: "De 40 a 60 caracteres. Se ficar vazio, usamos o título do post." }
+      - { name: seo_description, label: Descrição para o Google, widget: text, required: false, hint: "De 120 a 160 caracteres. Se ficar vazia, usamos o resumo." }
+      - { name: slug, label: Endereço do post, widget: string, required: false, pattern: ['^[a-z0-9-]*$', 'Só letras minúsculas sem acento, números e hífen'], hint: "Aparece em /blog/endereco. Não mude depois de publicado: quebra os links que já existem." }
+      - name: status
+        label: Situação
+        widget: select
+        default: draft
+        options:
+          - { label: Publicado, value: published }
+          - { label: Rascunho (não aparece no site), value: draft }
+      - { name: published_at, label: Data de publicação, widget: datetime, format: "YYYY-MM-DD HH:mm", default: "{{now}}", hint: "Data futura agenda o post." }
+      - { name: updated_at, label: Última atualização, widget: datetime, format: "YYYY-MM-DD HH:mm", required: false, hint: "Mude quando revisar o texto. Aparece no post e ajuda o Google a ver que ele está em dia." }
+
+  - name: config
+    label: Categorias e autores
+    files:
+      - name: categorias
+        label: Categorias
+        file: content/categorias.json
+        fields:
+          - name: categorias
+            label: Categorias
+            widget: list
+            fields:
+              - { name: name, label: Nome, widget: string }
+              - { name: slug, label: Endereço, widget: string, hint: "Ex.: marca-pessoal" }
+              - { name: description, label: Descrição, widget: text, hint: "Aparece no topo da categoria e no Google. De 120 a 160 caracteres." }
+              - { name: tone, label: Cor da etiqueta, widget: color, default: "#D8EBF9" }
+      - name: autores
+        label: Autores
+        file: content/autores.json
+        fields:
+          - name: autores
+            label: Autores
+            widget: list
+            fields:
+              - { name: name, label: Nome, widget: string }
+              - { name: slug, label: Endereço, widget: string }
+              - { name: role, label: Cargo, widget: string }
+              - { name: bio, label: Biografia, widget: text, hint: "Experiência real: anos de trabalho, números, onde atua. Ajuda o Google a confiar no autor." }
+              - { name: avatar, label: Foto, widget: image }

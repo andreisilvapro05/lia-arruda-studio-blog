@@ -1,6 +1,6 @@
 # Lia Arruda Studio · site + blog na Cloudflare
 
-Projeto de estudo: landing page de uma fotógrafa fictícia com um blog completo, hospedado na Cloudflare (Workers + banco D1).
+Projeto de estudo: landing page de uma fotógrafa fictícia com um blog completo, hospedado na Cloudflare (Workers), com o conteúdo em arquivos no GitHub e painel de edição em `/admin`.
 
 **Site no ar:** https://lia-arruda-studio.fysilabdigital.workers.dev
 **Blog:** https://lia-arruda-studio.fysilabdigital.workers.dev/blog
@@ -30,12 +30,31 @@ No post há breadcrumb, categoria, data de publicação e de atualização, temp
 - Busca e 404 com `noindex, follow`. Tags com menos de 2 posts ficam fora do sitemap.
 - Um `h1` por página, imagens com `alt` descritivo, `width`/`height` e `loading="lazy"` abaixo da dobra.
 
+## Painel do blog (CMS, sem banco de dados)
+
+Endereço: `/admin` (Sveltia CMS, em português).
+
+- Os posts são arquivos Markdown em `content/posts/*.md`. Categorias e autores ficam em `content/categorias.json` e `content/autores.json`. Imagens enviadas pelo painel vão para `public/assets/img/blog`, já reduzidas e em WEBP.
+- Ao salvar, o painel faz um commit neste repositório. A Cloudflare refaz o site sozinha (Workers Builds), e o post aparece em cerca de 1 minuto.
+- **Assistente de SEO na prévia** (`public/admin/seo-preview.js`): nota de 0 a 100 com as 12 regras da skill `painel-de-edicao`, prévia de como o post aparece no Google, extras (descrição, perguntas frequentes, capa, texto com cara de IA, palavra-chave repetida) e sugestões de posts para linkar.
+
+### Como entrar
+
+- **Token (mais simples):** no GitHub, crie um token fine-grained só para este repositório com permissão *Contents: Read and write*. No painel, clique em "Entrar usando token de acesso".
+- **Botão "Entrar com GitHub":** precisa de um app OAuth do GitHub e do autenticador do Sveltia num Worker da Cloudflare (`sveltia-cms-auth`). Depois, acrescente `base_url` no `backend` do `public/admin/config.yml`.
+
+### Publicação automática
+
+Na Cloudflare: Workers & Pages > lia-arruda-studio > Settings > Build > Connect, escolha este repositório e o branch `main`. O comando de deploy é o padrão (`npx wrangler deploy`), e ele já roda `npm run build`, que transforma os posts em JSON.
+
 ## Estrutura
 
 ```
-db/schema.sql     tabelas: authors, categories, tags, posts, post_tags
-db/seed.sql       6 artigos de exemplo
+content/          posts em Markdown, categorias e autores (o que o painel edita)
+scripts/          build-content.mjs: Markdown -> JSON antes de cada deploy
+public/admin/     painel (Sveltia CMS) + assistente de SEO
 src/worker.js     rotas do blog, sitemap e feed
+extras/           painel próprio com login por e-mail e senha (próxima etapa)
 public/           site estático (index.html, CSS, fontes, imagens)
 wrangler.jsonc    configuração da Cloudflare
 ```
@@ -45,22 +64,11 @@ O Worker só responde `/blog/*` e `/sitemap.xml`. O resto vem direto da pasta `p
 ## Como rodar na sua conta
 
 ```bash
-npm i -g wrangler          # ou use npx wrangler@4
-wrangler login
-wrangler d1 create meu-blog                         # copie o database_id para o wrangler.jsonc
-wrangler d1 execute meu-blog --local --file db/schema.sql
-wrangler d1 execute meu-blog --local --file db/seed.sql
-wrangler dev                                        # http://localhost:8787/blog
+npm install
+npm run dev        # gera o JSON dos posts e abre http://localhost:8787/blog
+npx wrangler deploy
 ```
 
-Para publicar, rode os dois `execute` com `--remote` no lugar de `--local` e depois `wrangler deploy`. Troque também o `name` no `wrangler.jsonc`.
-
-## Como publicar um artigo novo (por enquanto, via SQL)
-
-```bash
-wrangler d1 execute meu-blog --remote --command "INSERT INTO posts (slug,title,excerpt,content_html,cover,cover_alt,category_id,author_id,published_at,updated_at) VALUES ('meu-post','Título','Resumo','<p>Texto</p><h2>Seção</h2><p>...</p>','/assets/img/foto-1000.webp','Descrição da foto',1,1,'2026-12-01 09:00:00','2026-12-01 09:00:00')"
-```
-
-O próximo passo do projeto é um painel em `/admin` com login por e-mail e senha, para o cliente publicar sem SQL.
+Para publicar um post sem o painel, crie um arquivo em `content/posts/` copiando o formato de um existente.
 
 Conteúdo, nomes e contatos são fictícios.

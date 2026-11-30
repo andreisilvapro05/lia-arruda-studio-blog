@@ -1,4 +1,5 @@
-// Lia Arruda Studio · Blog (Cloudflare Worker + D1)
+// Lia Arruda Studio · Blog (Cloudflare Worker, conteúdo em Markdown no GitHub, sem banco de dados)
+import { loadStore, live } from "./content.js";
 // O site principal é servido pelos arquivos estáticos (pasta public).
 // Este Worker só responde /blog, /blog/* e /sitemap.xml, gerando o HTML no servidor (bom para SEO).
 
@@ -14,6 +15,7 @@ export default {
     const url = new URL(request.url);
     let path = url.pathname.replace(/\/+$/, "") || "/";
     try {
+      env.S = loadStore();
       if (path === "/sitemap.xml") return sitemap(env, url.origin);
       if (path === "/blog/feed.xml") return feed(env, url.origin);
       if (path === "/blog") return listing(env, url, {});
@@ -39,6 +41,7 @@ const iso = (s) => s.replace(" ", "T") + "-03:00";
 const minutos = (html) => Math.max(1, Math.round(html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 200));
 const palavras = (html) => html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
 const slugify = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 function html(body, status = 200, extra = {}) {
   return new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", ...extra } });
@@ -46,30 +49,30 @@ function html(body, status = 200, extra = {}) {
 
 const ARROW = '<span class="btn__ic" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 
-/* ---------------- consultas ---------------- */
-const BASE_SELECT = `SELECT p.*, c.name AS cat_name, c.slug AS cat_slug, c.tone AS cat_tone, a.name AS author_name, a.slug AS author_slug
-  FROM posts p JOIN categories c ON c.id = p.category_id JOIN authors a ON a.id = p.author_id
-  WHERE p.status = 'published' AND p.published_at <= datetime('now', '-3 hours')`;
+/* ---------------- consultas (em memória, a partir dos arquivos do GitHub) ---------------- */
+function queryPosts(env, { filter = () => true, limit = PER_PAGE, offset = 0 } = {}) {
+  return live(env.S).filter(filter).slice(offset, offset + limit);
+}
+function countPosts(env, { filter = () => true } = {}) {
+  return live(env.S).filter(filter).length;
+}
+function allTags(env) {
+  const m = new Map();
+  for (const p of live(env.S)) for (const t of p.tags) { const x = m.get(t.slug) || { ...t, n: 0, u: "" }; x.n++; if (p.updated_at > x.u) x.u = p.updated_at; m.set(t.slug, x); }
+  return [...m.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+}
+function catsSorted(env) {
+  const L = live(env.S);
+  return [...env.S.cats].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ ...c, n: L.filter((p) => p.cat_slug === c.slug).length }));
+}
+function sidebarData(env) {
+  return { cats: catsSorted(env), latest: live(env.S).slice(0, 4), tags: allTags(env).slice(0, 20) };
+}
 
-async function queryPosts(env, { where = "", params = [], limit = PER_PAGE, offset = 0 }) {
-  const { results } = await env.DB.prepare(`${BASE_SELECT} ${where} ORDER BY p.published_at DESC LIMIT ? OFFSET ?`).bind(...params, limit, offset).all();
-  return results;
-}
-async function countPosts(env, { where = "", params = [] }) {
-  const row = await env.DB.prepare(`SELECT COUNT(*) AS n FROM (${BASE_SELECT} ${where})`).bind(...params).first();
-  return row.n;
-}
-async function sidebarData(env) {
-  const [cats, latest, tags] = await env.DB.batch([
-    env.DB.prepare(`SELECT c.slug, c.name, COUNT(p.id) AS n FROM categories c LEFT JOIN posts p ON p.category_id = c.id AND p.status='published' GROUP BY c.id ORDER BY c.name`),
-    env.DB.prepare(`${BASE_SELECT} ORDER BY p.published_at DESC LIMIT 4`),
-    env.DB.prepare(`SELECT t.slug, t.name, COUNT(pt.post_id) AS n FROM tags t JOIN post_tags pt ON pt.tag_id = t.id JOIN posts p ON p.id = pt.post_id AND p.status='published' GROUP BY t.id ORDER BY n DESC, t.name LIMIT 20`),
-  ]);
-  return { cats: cats.results, latest: latest.results, tags: tags.results };
-}
 
 /* ---------------- layout ---------------- */
 function layout(o) {
+  o.cats = o.cats || (o.env && o.env.S ? catsSorted(o.env) : []);
   const title = esc(o.title);
   const desc = esc(o.description);
   const jsonld = (o.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n");
@@ -100,7 +103,7 @@ ${o.articleMeta || ""}
 <link rel="preload" href="/assets/fonts/creato-regular.woff2" as="font" type="font/woff2" crossorigin>
 ${o.preloadImage ? `<link rel="preload" as="image" href="${esc(o.preloadImage)}" fetchpriority="high">` : ""}
 <link rel="stylesheet" href="/assets/css/style.css?v=7">
-<link rel="stylesheet" href="/assets/css/blog.css?v=18">
+<link rel="stylesheet" href="/assets/css/blog.css?v=19">
 ${jsonld}
 </head>
 <body class="blog-page">
@@ -119,7 +122,7 @@ ${o.body}
   <div class="foot__grid">
     <div class="foot__col"><p class="foot__h">Estúdio</p><address>Lia Arruda Studio<br>Rua Harmonia, 000, Vila Madalena<br>São Paulo, SP, 05435-000</address></div>
     <div class="foot__col"><p class="foot__h">Contato</p><p><a href="${WA}">WhatsApp (11) 90000-0000</a><br><a href="mailto:contato@liaarruda.studio">contato@liaarruda.studio</a></p></div>
-    <nav class="foot__col" aria-label="Blog"><p class="foot__h">Blog</p><p><a href="/blog">Todos os artigos</a><br><a href="/blog/categoria/marca-pessoal">Marca pessoal</a><br><a href="/blog/categoria/preparacao">Preparação</a><br><a href="/blog/categoria/bastidores">Bastidores</a><br><a href="/blog/feed.xml">Feed RSS</a></p></nav>
+    <nav class="foot__col" aria-label="Blog"><p class="foot__h">Blog</p><p><a href="/blog">Todos os artigos</a><br>${(o.cats || []).map((c) => `<a href="/blog/categoria/${c.slug}">${esc(c.name)}</a><br>`).join("")}<a href="/blog/feed.xml">Feed RSS</a></p></nav>
     <nav class="foot__col" aria-label="Site"><p class="foot__h">Site</p><p><a href="/#galeria">Portfólio</a><br><a href="/#metodo">Método</a><br><a href="/#modalidades">Modalidades</a><br><a href="/#perguntas">Perguntas frequentes</a></p></nav>
   </div>
   <div class="foot__legal"><p>© 2026 Lia Arruda Studio · Fotógrafa de retrato editorial em São Paulo</p><p>CNPJ 00.000.000/0001-00</p></div>
@@ -209,27 +212,27 @@ const LEAD = `<section class="lead block--brown" aria-labelledby="lead-h">
 async function listing(env, url, { category, tag, page = 1 }) {
   const origin = url.origin;
   if (page < 1) return notFound(env, url);
-  let where = "", params = [], base = "/blog", h1 = BLOG, lede = "Notas de uma fotógrafa de retrato: como preparar o ensaio, como usar as fotos e como o estúdio trabalha por dentro.", crumbs = [{ name: "Início", href: "/" }, { name: "Blog", href: "/blog" }], titleTag, descTag, ldType = "Blog";
+  let filter = () => true, base = "/blog", h1 = BLOG, lede = "Notas de uma fotógrafa de retrato: como preparar o ensaio, como usar as fotos e como o estúdio trabalha por dentro.", crumbs = [{ name: "Início", href: "/" }, { name: "Blog", href: "/blog" }], titleTag, descTag, ldType = "Blog";
   if (category) {
-    const c = await env.DB.prepare("SELECT * FROM categories WHERE slug = ?").bind(category).first();
+    const c = env.S.cats.find((x) => x.slug === category);
     if (!c) return notFound(env, url);
-    where = "AND c.slug = ?"; params = [category]; base = `/blog/categoria/${category}`;
+    filter = (p) => p.cat_slug === category; base = `/blog/categoria/${category}`;
     h1 = c.name; lede = c.description; crumbs.push({ name: c.name, href: base });
     titleTag = `${c.name}: artigos de fotografia | ${BRAND}`; descTag = c.description; ldType = "CollectionPage";
   }
   let tagRow;
   if (tag) {
-    tagRow = await env.DB.prepare("SELECT * FROM tags WHERE slug = ?").bind(tag).first();
+    tagRow = allTags(env).find((t) => t.slug === tag);
     if (!tagRow) return notFound(env, url);
-    where = "AND p.id IN (SELECT pt.post_id FROM post_tags pt JOIN tags t ON t.id = pt.tag_id WHERE t.slug = ?)"; params = [tag]; base = `/blog/tag/${tag}`;
+    filter = (p) => p.tags.some((t) => t.slug === tag); base = `/blog/tag/${tag}`;
     h1 = `Tag: ${tagRow.name}`; lede = `Todos os artigos do blog marcados com ${tagRow.name}.`; crumbs.push({ name: tagRow.name, href: base });
     titleTag = `${tagRow.name}: artigos do blog | ${BRAND}`; descTag = `Artigos de Lia Arruda sobre ${tagRow.name.toLowerCase()}: retrato, ensaio de marca pessoal e bastidores do estúdio em São Paulo.`; ldType = "CollectionPage";
   }
-  const total = await countPosts(env, { where, params });
+  const total = countPosts(env, { filter });
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   if (page > pages) return notFound(env, url);
-  const posts = await queryPosts(env, { where, params, offset: (page - 1) * PER_PAGE });
-  const [catsRes, sb] = await Promise.all([env.DB.prepare(`SELECT slug, name FROM categories ORDER BY name`).all(), sidebarData(env)]);
+  const posts = queryPosts(env, { filter, offset: (page - 1) * PER_PAGE });
+  const catsRes = { results: catsSorted(env) }, sb = sidebarData(env);
 
   const isHome = !category && !tag && page === 1;
   const featured = null; // grade direta, sem destaque grande
@@ -261,7 +264,7 @@ ${LEAD}`;
       [ldType === "Blog" ? "blogPost" : "hasPart"]: posts.map((p) => ({ "@type": "BlogPosting", headline: p.title, url: `${origin}/blog/${p.slug}`, datePublished: iso(p.published_at) })) },
     breadcrumbLd(origin, crumbs),
   ];
-  return html(layout({
+  return html(layout({ env,
     origin, section: "blog", canonical,
     title: (titleTag || `Blog de fotografia de retrato e marca pessoal | ${BRAND}`).replace(" |", suffix + " |"),
     description: descTag || "Dicas de uma fotógrafa de retrato em São Paulo: o que vestir no ensaio, foto para LinkedIn, como não travar na câmera e bastidores do estúdio.",
@@ -274,17 +277,15 @@ ${LEAD}`;
 
 async function post(env, url, slug) {
   const origin = url.origin;
-  const p = await env.DB.prepare(`${BASE_SELECT} AND p.slug = ?`).bind(slug).first();
+  const L = live(env.S);
+  const p = L.find((x) => x.slug === slug);
   if (!p) return notFound(env, url);
-  const [tagsRes, authorRow, related, prev, next, sb] = await Promise.all([
-    env.DB.prepare(`SELECT t.slug, t.name FROM tags t JOIN post_tags pt ON pt.tag_id = t.id WHERE pt.post_id = ? ORDER BY t.name`).bind(p.id).all(),
-    env.DB.prepare(`SELECT * FROM authors WHERE id = ?`).bind(p.author_id).first(),
-    env.DB.prepare(`${BASE_SELECT} AND p.id != ? ORDER BY (p.category_id = ?) DESC, p.published_at DESC LIMIT 3`).bind(p.id, p.category_id).all().then((r) => r.results),
-    env.DB.prepare(`${BASE_SELECT} AND p.published_at < ? ORDER BY p.published_at DESC LIMIT 1`).bind(p.published_at).first(),
-    env.DB.prepare(`${BASE_SELECT} AND p.published_at > ? ORDER BY p.published_at ASC LIMIT 1`).bind(p.published_at).first(),
-    sidebarData(env),
-  ]);
-  const tags = tagsRes.results;
+  const tags = [...p.tags].sort((a, b) => a.name.localeCompare(b.name));
+  const authorRow = env.S.authors.find((a) => a.slug === p.author_slug) || { slug: "", name: SITE, role: "", bio: "", avatar: "/favicon.svg" };
+  const related = L.filter((x) => x.slug !== p.slug).sort((a, b) => (b.cat_slug === p.cat_slug) - (a.cat_slug === p.cat_slug) || (a.published_at < b.published_at ? 1 : -1)).slice(0, 3);
+  const prev = L.find((x) => x.published_at < p.published_at);
+  const next = [...L].reverse().find((x) => x.published_at > p.published_at);
+  const sb = sidebarData(env);
   const canonical = `${origin}/blog/${p.slug}`;
 
   // índice: dá id aos h2
@@ -373,7 +374,7 @@ ${related.length ? `<section class="related" aria-labelledby="rel-h"><h2 id="rel
 ${tags.map((t) => `<meta property="article:tag" content="${esc(t.name)}">`).join("\n")}`;
   const dock = `<div class="progress" aria-hidden="true"><span></span></div><div class="bdock" aria-hidden="true"><a class="btn btn--block" href="${WA}" tabindex="-1">Marcar a conversa de pauta ${ARROW}</a></div>`;
   const script = dock + `<script>(function(){var b=document.querySelector(".progress span"),d=document.querySelector(".bdock"),a=document.querySelector(".prose"),h=document.querySelector(".post__head");function u(){var r=a.getBoundingClientRect(),t=r.height-innerHeight*.6,p=Math.min(1,Math.max(0,-r.top/(t>0?t:1)));b.style.transform="scaleX("+p+")";var on=h.getBoundingClientRect().bottom<0&&document.querySelector(".lead").getBoundingClientRect().top>innerHeight;d.classList.toggle("is-on",on);d.setAttribute("aria-hidden",!on);d.querySelector("a").tabIndex=on?0:-1}addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()})();</script><script>document.querySelectorAll(".js-copy").forEach(function(b){b.addEventListener("click",function(){navigator.clipboard.writeText(b.dataset.url).then(function(){b.textContent="Link copiado";setTimeout(function(){b.textContent="Copiar link"},2000)})})});</script>`;
-  return html(layout({
+  return html(layout({ env,
     origin, section: "blog", canonical, ogType: "article",
     title: `${p.seo_title || p.title} | ${BRAND}`, description: p.seo_description || p.excerpt,
     image: p.cover, imageAlt: p.cover_alt, preloadImage: p.cover, articleMeta, jsonld: ld, body, script,
@@ -382,9 +383,9 @@ ${tags.map((t) => `<meta property="article:tag" content="${esc(t.name)}">`).join
 
 async function author(env, url, slug) {
   const origin = url.origin;
-  const a = await env.DB.prepare("SELECT * FROM authors WHERE slug = ?").bind(slug).first();
+  const a = env.S.authors.find((x) => x.slug === slug);
   if (!a) return notFound(env, url);
-  const posts = await queryPosts(env, { where: "AND a.slug = ?", params: [slug], limit: 50 });
+  const posts = queryPosts(env, { filter: (p) => p.author_slug === slug, limit: 50 });
   const crumbs = [{ name: "Início", href: "/" }, { name: "Blog", href: "/blog" }, { name: a.name, href: `/blog/autor/${slug}` }];
   const body = `
 <section class="bhead bhead--author">
@@ -392,7 +393,7 @@ async function author(env, url, slug) {
   <div class="authorhead"><img src="${esc(a.avatar)}" alt="Retrato de ${esc(a.name)}" width="140" height="140"><div><h1 class="bhead__t">${esc(a.name)}</h1><p class="authorbox__r">${esc(a.role)}</p><p class="bhead__lede">${esc(a.bio)}</p></div></div>
 </section>
 <section class="grid grid--3 grid--pad" aria-label="Artigos de ${esc(a.name)}">${posts.map((p) => card(p)).join("")}</section>`;
-  return html(layout({
+  return html(layout({ env,
     origin, section: "blog", canonical: `${origin}/blog/autor/${slug}`,
     title: `${a.name}, ${a.role.toLowerCase()} | ${SITE}`, description: a.bio.length > 158 ? a.bio.slice(0, a.bio.lastIndexOf(" ", 155)) + "…" : a.bio, image: a.avatar,
     jsonld: [{ "@context": "https://schema.org", "@type": "ProfilePage", mainEntity: { "@type": "Person", name: a.name, jobTitle: a.role, description: a.bio, image: origin + a.avatar, worksFor: { "@type": "Organization", name: SITE } } }, breadcrumbLd(origin, crumbs)],
@@ -405,10 +406,10 @@ async function search(env, url) {
   const q = (url.searchParams.get("q") || "").trim().slice(0, 80);
   let posts = [];
   if (q.length >= 2) {
-    const like = `%${q.replace(/[%_]/g, "")}%`;
-    posts = await queryPosts(env, { where: "AND (p.title LIKE ? OR p.excerpt LIKE ? OR p.content_html LIKE ? OR c.name LIKE ?)", params: [like, like, like, like], limit: 30 });
+    const nq = norm(q);
+    posts = queryPosts(env, { filter: (p) => [p.title, p.excerpt, p.body, p.cat_name, p.tags.map((t) => t.name).join(" ")].some((f) => norm(f).includes(nq)), limit: 30 });
   }
-  const sb = await sidebarData(env);
+  const sb = sidebarData(env);
   const crumbs = [{ name: "Início", href: "/" }, { name: "Blog", href: "/blog" }, { name: "Busca", href: "/blog/busca" }];
   const body = `
 <section class="bhead">
@@ -421,14 +422,15 @@ async function search(env, url) {
   <section class="grid" aria-label="Resultados">${posts.map((p) => card(p)).join("")}</section>
   ${sidebar(sb, { noSearch: true })}
 </div>`;
-  return html(layout({
+  return html(layout({ env,
     origin, section: "blog", canonical: `${origin}/blog/busca`, robots: "noindex, follow",
     title: q ? `Busca: ${q} | ${SITE}` : `Buscar no blog | ${SITE}`, description: "Busque artigos do blog da Lia Arruda Studio.", body,
   }), 200, { "cache-control": "no-store" });
 }
 
 async function notFound(env, url) {
-  const latest = await queryPosts(env, { limit: 3 }).catch(() => []);
+  let latest = [];
+  try { if (!env.S) env.S = loadStore(); latest = queryPosts(env, { limit: 3 }); } catch {}
   const body = `
 <section class="bhead">
   <h1 class="bhead__t">Página não encontrada</h1>
@@ -436,17 +438,16 @@ async function notFound(env, url) {
   <div class="bhead__tools">${searchForm("", "q-404")}<a class="btn btn--sm" href="/blog">Ver todos os artigos ${ARROW}</a></div>
 </section>
 <section class="grid grid--3 grid--pad" aria-label="Artigos recentes">${latest.map((p) => card(p)).join("")}</section>`;
-  return html(layout({ origin: url.origin, section: "blog", robots: "noindex, follow", title: `Página não encontrada | ${SITE}`, description: "Esta página não existe.", body }), 404, { "cache-control": "no-store" });
+  return html(layout({ env, origin: url.origin, section: "blog", robots: "noindex, follow", title: `Página não encontrada | ${SITE}`, description: "Esta página não existe.", body }), 404, { "cache-control": "no-store" });
 }
 
 /* ---------------- sitemap e feed ---------------- */
 async function sitemap(env, origin) {
-  const [posts, cats, tags, last] = await env.DB.batch([
-    env.DB.prepare(`SELECT slug, updated_at FROM posts WHERE status='published' AND published_at <= datetime('now','-3 hours') ORDER BY published_at DESC`),
-    env.DB.prepare(`SELECT c.slug, MAX(p.updated_at) AS u FROM categories c JOIN posts p ON p.category_id = c.id AND p.status='published' GROUP BY c.id`),
-    env.DB.prepare(`SELECT t.slug, MAX(p.updated_at) AS u, COUNT(*) AS n FROM tags t JOIN post_tags pt ON pt.tag_id = t.id JOIN posts p ON p.id = pt.post_id AND p.status='published' GROUP BY t.id HAVING n >= 2`),
-    env.DB.prepare(`SELECT MAX(updated_at) AS u FROM posts WHERE status='published'`),
-  ]);
+  const L = live(env.S);
+  const posts = { results: L };
+  const cats = { results: env.S.cats.map((c) => ({ slug: c.slug, u: L.filter((p) => p.cat_slug === c.slug).map((p) => p.updated_at).sort().pop() })).filter((c) => c.u) };
+  const tags = { results: allTags(env).filter((t) => t.n >= 2) };
+  const last = { results: [{ u: L.map((p) => p.updated_at).sort().pop() }] };
   const u = (loc, mod) => `<url><loc>${origin}${loc}</loc>${mod ? `<lastmod>${mod.slice(0, 10)}</lastmod>` : ""}</url>`;
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -455,13 +456,13 @@ ${u("/blog", last.results[0]?.u)}
 ${posts.results.map((p) => u(`/blog/${p.slug}`, p.updated_at)).join("\n")}
 ${cats.results.map((c) => u(`/blog/categoria/${c.slug}`, c.u)).join("\n")}
 ${tags.results.map((t) => u(`/blog/tag/${t.slug}`, t.u)).join("\n")}
-${u("/blog/autor/lia-arruda")}
+${env.S.authors.map((a) => u(`/blog/autor/${a.slug}`)).join("\n")}
 </urlset>`;
   return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
 
 async function feed(env, origin) {
-  const posts = await queryPosts(env, { limit: 20 });
+  const posts = queryPosts(env, { limit: 20 });
   const rfc = (s) => new Date(iso(s)).toUTCString();
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
