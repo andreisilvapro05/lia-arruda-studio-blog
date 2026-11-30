@@ -138,3 +138,14 @@ INSERT INTO post_tags (post_id, tag_id) VALUES
 (4,5),(4,8),
 (5,3),(5,8),
 (6,6),(6,1),(6,4);
+
+-- Ajustes de SEO (títulos e descrições)
+UPDATE posts SET seo_title='O que vestir no ensaio de marca pessoal' WHERE id=1;
+UPDATE posts SET seo_title='Pauta antes do ensaio fotográfico: por quê' WHERE id=2;
+UPDATE posts SET seo_title='Foto para LinkedIn: 4 ajustes que funcionam' WHERE id=3;
+UPDATE posts SET seo_title='Quantas fotos você recebe num ensaio' WHERE id=4;
+UPDATE posts SET seo_title='Como não travar na foto: 5 dicas de fotógrafa' WHERE id=5;
+UPDATE posts SET seo_title='Ensaio de marca pessoal para arquiteta' WHERE id=6;
+UPDATE categories SET description='Como usar o retrato para vender o seu trabalho: foto para LinkedIn, site, palestra e imprensa, com casos reais de clientes do estúdio em São Paulo.' WHERE id=1;
+UPDATE categories SET description='Roupa, cabelo, maquiagem, o que levar e o que fazer na semana antes do set. Tudo o que deixa o seu ensaio fotográfico mais leve e mais rápido.' WHERE id=2;
+UPDATE categories SET description='Como o estúdio trabalha por dentro: pauta, set, seleção, edição e entrega das fotos, com prazos e números reais, sem segredo de fotógrafa.' WHERE id=3;

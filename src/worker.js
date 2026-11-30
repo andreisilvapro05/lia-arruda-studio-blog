@@ -4,6 +4,7 @@
 
 const SITE = "Lia Arruda Studio";
 const BLOG = "Diário do estúdio";
+const BRAND = "Lia Arruda"; // sufixo curto do title, para caber em ~60 caracteres
 const PER_PAGE = 6;
 const WA = "https://wa.me/5511900000000?text=Oi%2C%20Lia!%20Vim%20pelo%20blog%20e%20quero%20saber%20sobre%20o%20Ensaio%20Editorial.";
 const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
@@ -201,7 +202,7 @@ async function listing(env, url, { category, tag, page = 1 }) {
     if (!c) return notFound(env, url);
     where = "AND c.slug = ?"; params = [category]; base = `/blog/categoria/${category}`;
     h1 = c.name; lede = c.description; crumbs.push({ name: c.name, href: base });
-    titleTag = `${c.name}: artigos sobre retrato e ensaio | ${SITE}`; descTag = c.description; ldType = "CollectionPage";
+    titleTag = `${c.name}: artigos de fotografia | ${BRAND}`; descTag = c.description; ldType = "CollectionPage";
   }
   let tagRow;
   if (tag) {
@@ -209,7 +210,7 @@ async function listing(env, url, { category, tag, page = 1 }) {
     if (!tagRow) return notFound(env, url);
     where = "AND p.id IN (SELECT pt.post_id FROM post_tags pt JOIN tags t ON t.id = pt.tag_id WHERE t.slug = ?)"; params = [tag]; base = `/blog/tag/${tag}`;
     h1 = `Tag: ${tagRow.name}`; lede = `Todos os artigos do blog marcados com ${tagRow.name}.`; crumbs.push({ name: tagRow.name, href: base });
-    titleTag = `${tagRow.name}: artigos do blog | ${SITE}`; descTag = `Artigos de Lia Arruda sobre ${tagRow.name.toLowerCase()}: retrato, ensaio de marca pessoal e bastidores do estúdio em São Paulo.`; ldType = "CollectionPage";
+    titleTag = `${tagRow.name}: artigos do blog | ${BRAND}`; descTag = `Artigos de Lia Arruda sobre ${tagRow.name.toLowerCase()}: retrato, ensaio de marca pessoal e bastidores do estúdio em São Paulo.`; ldType = "CollectionPage";
   }
   const total = await countPosts(env, { where, params });
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
@@ -249,7 +250,7 @@ ${LEAD}`;
   ];
   return html(layout({
     origin, section: "blog", canonical,
-    title: (titleTag || `Blog de fotografia de retrato e marca pessoal | ${SITE}`).replace(" |", suffix + " |"),
+    title: (titleTag || `Blog de fotografia de retrato e marca pessoal | ${BRAND}`).replace(" |", suffix + " |"),
     description: descTag || "Dicas de uma fotógrafa de retrato em São Paulo: o que vestir no ensaio, foto para LinkedIn, como não travar na câmera e bastidores do estúdio.",
     prev: page > 1 ? origin + (page === 2 ? base : `${base}/pagina/${page - 1}`) : null,
     next: page < pages ? `${origin}${base}/pagina/${page + 1}` : null,
@@ -353,7 +354,7 @@ ${tags.map((t) => `<meta property="article:tag" content="${esc(t.name)}">`).join
   const script = dock + `<script>(function(){var b=document.querySelector(".progress span"),d=document.querySelector(".bdock"),a=document.querySelector(".prose"),h=document.querySelector(".post__head");function u(){var r=a.getBoundingClientRect(),t=r.height-innerHeight*.6,p=Math.min(1,Math.max(0,-r.top/(t>0?t:1)));b.style.transform="scaleX("+p+")";var on=h.getBoundingClientRect().bottom<0&&document.querySelector(".lead").getBoundingClientRect().top>innerHeight;d.classList.toggle("is-on",on);d.setAttribute("aria-hidden",!on);d.querySelector("a").tabIndex=on?0:-1}addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()})();</script><script>document.querySelectorAll(".js-copy").forEach(function(b){b.addEventListener("click",function(){navigator.clipboard.writeText(b.dataset.url).then(function(){b.textContent="Link copiado";setTimeout(function(){b.textContent="Copiar link"},2000)})})});</script>`;
   return html(layout({
     origin, section: "blog", canonical, ogType: "article",
-    title: `${p.seo_title || p.title} | ${SITE}`, description: p.seo_description || p.excerpt,
+    title: `${p.seo_title || p.title} | ${BRAND}`, description: p.seo_description || p.excerpt,
     image: p.cover, imageAlt: p.cover_alt, preloadImage: p.cover, articleMeta, jsonld: ld, body, script,
   }));
 }
@@ -372,7 +373,7 @@ async function author(env, url, slug) {
 <section class="grid grid--3 grid--pad" aria-label="Artigos de ${esc(a.name)}">${posts.map((p) => card(p)).join("")}</section>`;
   return html(layout({
     origin, section: "blog", canonical: `${origin}/blog/autor/${slug}`,
-    title: `${a.name}, ${a.role.toLowerCase()} | ${SITE}`, description: a.bio, image: a.avatar,
+    title: `${a.name}, ${a.role.toLowerCase()} | ${SITE}`, description: a.bio.length > 158 ? a.bio.slice(0, a.bio.lastIndexOf(" ", 155)) + "…" : a.bio, image: a.avatar,
     jsonld: [{ "@context": "https://schema.org", "@type": "ProfilePage", mainEntity: { "@type": "Person", name: a.name, jobTitle: a.role, description: a.bio, image: origin + a.avatar, worksFor: { "@type": "Organization", name: SITE } } }, breadcrumbLd(origin, crumbs)],
     body,
   }));
