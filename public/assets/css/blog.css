@@ -222,3 +222,18 @@
 .bhead__tools { margin-top: var(--s3); }
 .bwrap { padding-top: var(--s4); }
 @media (min-width: 1440px) { .bwrap .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* CTA da lateral: o mesmo cartão "Ainda ficou alguma dúvida?" do site, em escala de coluna */
+.side__ask.faq__cta { position: relative; min-height: 0; padding: 112px 22px 24px; }
+.side__ask .faq__cta-title { font-size: 2.15rem; }
+.side__ask .faq__cta-text { font-size: .9375rem; margin: 12px 0 20px; }
+.side__ask .faq__cta-pill { font-size: .9375rem; }
+.side__ask .faq__cta-sticker { width: 76px; height: 76px; top: 18px; right: 18px; }
+.side__ask .faq__cta-hi { top: 78px; right: 92px; font-size: 1.7rem; }
+@media (max-width: 999px) { .side__ask.faq__cta { order: 0; } }
+.side__ask.faq__cta { padding-top: 128px; }
+.side__ask .faq__cta-hi { top: 70px; right: 100px; }
+.side__ask .faq__cta-pill { white-space: nowrap; padding-inline: 18px; min-height: 52px; }
+.side__ask .faq__cta-ic { width: 52px; height: 52px; flex: none; }
+.side__ask .faq__cta-btn { gap: 6px; }
+@media (min-width: 1000px) { .bwrap { grid-template-columns: minmax(0, 1fr) 280px; } }

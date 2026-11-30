@@ -100,7 +100,7 @@ ${o.articleMeta || ""}
 <link rel="preload" href="/assets/fonts/creato-regular.woff2" as="font" type="font/woff2" crossorigin>
 ${o.preloadImage ? `<link rel="preload" as="image" href="${esc(o.preloadImage)}" fetchpriority="high">` : ""}
 <link rel="stylesheet" href="/assets/css/style.css?v=7">
-<link rel="stylesheet" href="/assets/css/blog.css?v=10">
+<link rel="stylesheet" href="/assets/css/blog.css?v=12">
 ${jsonld}
 </head>
 <body class="blog-page">
@@ -174,7 +174,18 @@ function sidebar(sb, { currentSlug, noSearch } = {}) {
     .map((p) => `<li><a href="/blog/${p.slug}"><img src="${esc(p.cover.replace(/-(1000|1400|900)\.webp$/, (m, n) => (n === "900" ? "-500.webp" : n === "1400" ? "-800.webp" : "-600.webp")))}" alt="" width="72" height="90" loading="lazy"><span>${esc(p.title)}<time datetime="${iso(p.published_at)}">${dataBR(p.published_at)}</time></span></a></li>`)
     .join("")}</ul></section>
   <section class="side__box"><h2 class="side__h">Tags</h2><ul class="tags">${sb.tags.map((t) => `<li><a href="/blog/tag/${t.slug}">${esc(t.name)}</a></li>`).join("")}</ul></section>
-  <section class="side__box side__cta block--butter"><p class="side__ctat">Quer fotos assim para o seu trabalho?</p><p>A conversa de pauta é gratuita e dura 20 minutos, por vídeo.</p><a class="btn btn--sm" href="${WA}">Marcar a conversa ${ARROW}</a></section>
+  <aside class="faq__cta side__ask" aria-labelledby="side-ask-t">
+    <svg class="faq__swirl" viewBox="0 0 400 190" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M-20 150 C 40 146, 84 122, 98 88 C 112 52, 84 24, 60 38 C 34 54, 52 96, 102 92 C 190 84, 290 38, 430 -16" fill="none" stroke="var(--blue-mid)" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+    <span class="faq__cta-sticker" aria-hidden="true"><img src="/assets/img/lia-retrato-500.webp" width="96" height="96" alt="" loading="lazy" decoding="async"></span>
+    <span class="faq__cta-hi" aria-hidden="true">oi!</span>
+    <span class="faq__cta-tag">responde em minutos <i aria-hidden="true">✷</i></span>
+    <p class="faq__cta-title" id="side-ask-t"><span class="t-b">Ainda ficou</span> <span class="t-i">alguma dúvida?</span></p>
+    <p class="faq__cta-text">Fale direto com a Lia no WhatsApp. Ela responde pessoalmente, em poucos minutos, de segunda a sábado.</p>
+    <a class="faq__cta-btn" href="https://wa.me/5511900000000?text=Oi%2C%20Lia%21%20Vim%20pelo%20blog%20e%20tenho%20uma%20d%C3%BAvida%20sobre%20o%20ensaio.">
+      <span class="faq__cta-pill">Tirar minha dúvida</span>
+      <span class="faq__cta-ic" aria-hidden="true"><svg viewBox="0 0 16 16" width="18" height="18"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+  </aside>
 </aside>`;
 }
 

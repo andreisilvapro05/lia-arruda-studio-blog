@@ -56,7 +56,7 @@ Um post nunca termina só com o texto. Os CTAs entram no próprio HTML gerado, s
 |---|---|---|
 | Meio do texto | antes do 3º h2 (ou depois do 1º parágrafo, se o post tiver menos de 3 h2) | bloco na cor clara da marca |
 | Fim do texto | antes de "Perguntas frequentes" (ou no fim, se não houver FAQ) | bloco na cor de destaque |
-| Barra lateral | caixa fixa com uma frase e o botão | cor de destaque |
+| Barra lateral | o cartão de dúvida do site ("Ainda ficou alguma dúvida?"): fundo escuro, rabisco azul, foto redonda da pessoa, "oi!" manuscrito, etiqueta "responde em minutos", título sem serifa e serifada itálica, botão pílula com círculo e seta diagonal para o WhatsApp | escuro da marca |
 | Depois do post | bloco escuro de material gratuito | cor escura |
 
 Regras:
@@ -65,6 +65,8 @@ Regras:
 - No máximo 2 CTAs dentro do texto. Mais que isso vira anúncio e atrapalha a leitura.
 - Use `<aside>` com `aria-label` para o Google entender que o bloco não faz parte do artigo.
 - O CTA usa o mesmo botão do site (pílula com círculo e seta).
+- **Reaproveite os componentes de CTA que o site já tem** (mesmo HTML e as mesmas classes do `style.css`) e só ajuste a escala para a coluna. Uma caixa simples amarela com título e botão foi reprovada: parece genérica perto do resto do site.
+- Na lateral estreita (cerca de 280px): botão com `white-space: nowrap` e etiqueta sem encostar no "oi!". Confira no print.
 
 ## 2.2 Experiência de leitura (UX)
 
