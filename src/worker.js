@@ -100,7 +100,7 @@ ${o.articleMeta || ""}
 <link rel="preload" href="/assets/fonts/creato-regular.woff2" as="font" type="font/woff2" crossorigin>
 ${o.preloadImage ? `<link rel="preload" as="image" href="${esc(o.preloadImage)}" fetchpriority="high">` : ""}
 <link rel="stylesheet" href="/assets/css/style.css?v=7">
-<link rel="stylesheet" href="/assets/css/blog.css?v=4">
+<link rel="stylesheet" href="/assets/css/blog.css?v=6">
 ${jsonld}
 </head>
 <body class="blog-page">

@@ -172,3 +172,11 @@
 .tags a { min-height: 36px; display: inline-flex; align-items: center; }
 :where(.blog-page) a:focus-visible, :where(.blog-page) button:focus-visible, .sbox input:focus-visible { outline: 2px solid var(--earth); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .bdock, .pcard__img img { transition: none; } }
+
+/* .tags já existe no style.css do site com margin-top: anula aqui */
+.blog-page .tags { margin-top: 0; }
+/* capa do post: foto vertical num quadro horizontal mostra o rosto, não a boca */
+@media (min-width: 640px) {
+  .post__cover { aspect-ratio: 16 / 10; max-width: 1240px; }
+  .post__cover img { object-position: 50% 4%; }
+}
