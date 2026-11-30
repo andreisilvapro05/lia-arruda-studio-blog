@@ -68,6 +68,8 @@ Regras:
 
 - **Barra de progresso** de 4px no topo, na cor dos botões, só na página do post. Atualize pelo scroll com `passive: true`.
 - **Botão fixo no celular** (até 1000px), no mesmo padrão do dock do site: só aparece depois que o topo do post sai da tela e some quando o bloco de material gratuito entra, para não aparecerem dois CTAs juntos. Quando estiver escondido, use `aria-hidden` e `tabindex=-1`.
+- **Topo do post direto:** a capa nunca ocupa a largura toda nem empurra o texto para baixo. No desktop, ela fica ao lado do título (coluna de 280 a 380px, formato 4:5) e o texto começa logo abaixo. No celular, entra antes do título numa faixa 16:9, seguindo a regra da foto primeiro.
+- **Cache:** quando mudar o CSS, troque o `?v=N` do link. Se o print continuar antigo, limpe o cache do navegador antes de concluir que deu errado.
 - **Sumário** só quando o post tem 3 ou mais h2. Se quiser sumário fixo no desktop, ele vai na lateral, nunca dentro da coluna do texto (ali ele cobre o artigo).
 - **Texto:** de 60 a 75 caracteres por linha, corpo de 18 a 19px, entrelinha 1.7, parágrafos de até 4 ou 5 frases e intertítulo a cada 200 a 300 palavras.
 - **Área de toque:** 44px nos botões, filtros, paginação e compartilhar; pelo menos 36px nas tags, com espaço entre elas.
@@ -94,6 +96,7 @@ Regras:
 - Pasta de deploy sem as imagens do blog (só tinha as fotos da home), o que dá erro 404 nas capas.
 - Consulta SQL montada com `LIMIT` duas vezes ou comentário `--`, o que quebra o número de parâmetros no D1.
 - Sumário ou elemento fixo cobrindo o texto.
+- Capa gigante em largura total no topo do post (a Karine reprovou: deixa a leitura pouco direta).
 - Mais de 2 CTAs dentro do texto, ou CTA fixo aparecendo junto do bloco final.
 - Número inventado no CTA ("6 datas abertas") que ninguém atualiza. Use dado real ou tire.
 - Página de tag com 1 post indexada (conteúdo fino).

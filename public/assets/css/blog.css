@@ -180,3 +180,17 @@
   .post__cover { aspect-ratio: 16 / 10; max-width: 1240px; }
   .post__cover img { object-position: 50% 4%; }
 }
+
+/* Topo do post direto: foto ao lado do título no desktop, faixa baixa antes do título no celular */
+.post__top { display: flex; flex-direction: column; }
+.post__top .post__cover { order: -1; margin: 0; aspect-ratio: 16 / 9; max-width: none; }
+.post__top .post__cover img { object-position: 50% 25%; }
+.post__top .post__head { padding-top: var(--s3); }
+.post__top .post__t { font-size: clamp(2.2rem, 4.6vw, 3.9rem); }
+@media (min-width: 900px) {
+  .post__top { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 28vw, 380px); gap: var(--s5); align-items: center; padding: var(--s4) var(--g) 0; }
+  .post__top .post__cover { order: 0; aspect-ratio: 4 / 5; }
+  .post__top .post__cover img { object-position: 50% 20%; }
+  .post__top .post__head { padding: 0; max-width: none; }
+}
+.post__top + .bwrap--post { padding-top: var(--s4); }

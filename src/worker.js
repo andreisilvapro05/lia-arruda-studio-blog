@@ -100,7 +100,7 @@ ${o.articleMeta || ""}
 <link rel="preload" href="/assets/fonts/creato-regular.woff2" as="font" type="font/woff2" crossorigin>
 ${o.preloadImage ? `<link rel="preload" as="image" href="${esc(o.preloadImage)}" fetchpriority="high">` : ""}
 <link rel="stylesheet" href="/assets/css/style.css?v=7">
-<link rel="stylesheet" href="/assets/css/blog.css?v=6">
+<link rel="stylesheet" href="/assets/css/blog.css?v=8">
 ${jsonld}
 </head>
 <body class="blog-page">
@@ -298,6 +298,7 @@ async function post(env, url, slug) {
 
   const body = `
 <article class="post" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="post__top">
   <header class="post__head">
     ${breadcrumb(crumbs)}
     <a class="chip" href="/blog/categoria/${p.cat_slug}" style="--tone:${p.cat_tone}">${esc(p.cat_name)}</a>
@@ -310,6 +311,7 @@ async function post(env, url, slug) {
     </div>
   </header>
   <figure class="post__cover"><img src="${esc(p.cover)}" alt="${esc(p.cover_alt)}" width="1000" height="1250" fetchpriority="high" itemprop="image"></figure>
+  </div>
   <div class="bwrap bwrap--post">
     <div class="post__main">
       ${toc.length > 2 ? `<nav class="toc" aria-label="Neste artigo"><p class="toc__h">Neste artigo</p><ol>${toc.map((x) => `<li><a href="#${x.id}">${x.t}</a></li>`).join("")}</ol></nav>` : ""}
