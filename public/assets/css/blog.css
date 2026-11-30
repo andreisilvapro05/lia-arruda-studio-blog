@@ -150,3 +150,10 @@
 .lead__t { font-family: var(--serif); font-weight: 400; letter-spacing: var(--track-serif); font-size: clamp(2rem, 4.4vw, 3.6rem); line-height: 1; margin: 12px 0 var(--s3); max-width: 20ch; color: var(--cream); }
 .lead p { color: var(--cream); max-width: 50ch; }
 @media (min-width: 900px) { .lead { grid-template-columns: 1fr auto; } }
+
+/* CTAs dentro do texto */
+.prose .incta { margin: 2em 0; padding: var(--s3); background: var(--blue); display: grid; gap: 10px; justify-items: start; font-size: 1.0625rem; line-height: 1.5; }
+.prose .incta--fim { background: var(--butter); }
+.prose .incta__t { font-family: var(--serif); font-size: clamp(1.5rem, 2.4vw, 1.9rem); line-height: 1.05; letter-spacing: -0.04em; }
+.prose .incta .btn { margin-top: 6px; text-decoration: none; }
+.post__tags { margin-top: var(--s4); }

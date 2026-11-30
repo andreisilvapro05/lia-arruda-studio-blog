@@ -1,9 +1,9 @@
 ---
-name: criacao-de-blog
-description: Criar um blog completo com SEO dentro de um site (Cloudflare Workers + D1, ou adaptar para outro host), seguindo as normas da Karine/Fysi. Use quando pedirem "criar um blog", "adicionar blog no site", "página de artigos", "página de categorias", "busca do blog", "post com últimos artigos e tags", "blog com SEO", ou quando um site de cliente precisar de blog. Depois do blog no ar, a skill conduz as etapas de finalização, nesta ordem: mapa de calor (Microsoft Clarity), otimização de títulos e descrições, e SEO de negócio local.
+name: blog-karine-sackt
+description: Blog da Karine Sackt (Fysi Lab Digital). Criar um blog completo com SEO dentro de um site (Cloudflare Workers + D1, ou adaptar para outro host), seguindo as normas da Karine/Fysi. Use quando pedirem "criar um blog", "adicionar blog no site", "página de artigos", "página de categorias", "busca do blog", "post com últimos artigos e tags", "blog com SEO", ou quando um site de cliente precisar de blog. Depois do blog no ar, a skill conduz as etapas de finalização, nesta ordem: mapa de calor (Microsoft Clarity), otimização de títulos e descrições, e SEO de negócio local.
 ---
 
-# Criação de blog com SEO
+# Blog Karine Sackt: criação de blog com SEO
 
 Referência pronta (código completo): https://github.com/andreisilvapro05/lia-arruda-studio-blog
 Copie a estrutura dela em vez de começar do zero.
@@ -45,6 +45,24 @@ Copie a estrutura dela em vez de começar do zero.
 **Material gratuito (captação de contato):** bloco escuro na lista e no fim do post. A oferta precisa ser concreta, por exemplo "Checklist do ensaio", e o botão diz o que acontece ("Quero o checklist", e a entrega é pelo WhatsApp).
 
 Referência de mercado conferida: escoladeseo.com/blog. Ela tem material gratuito, perguntas frequentes no post e "Leia mais". O nosso padrão cobre isso e acrescenta sumário, relacionados, tags e barra lateral.
+
+## 2.1 CTAs ao longo do conteúdo (obrigatório)
+
+Um post nunca termina só com o texto. Os CTAs entram no próprio HTML gerado, sem depender de quem escreve o post:
+
+| Onde | Como | Cor |
+|---|---|---|
+| Meio do texto | antes do 3º h2 (ou depois do 1º parágrafo, se o post tiver menos de 3 h2) | bloco na cor clara da marca |
+| Fim do texto | antes de "Perguntas frequentes" (ou no fim, se não houver FAQ) | bloco na cor de destaque |
+| Barra lateral | caixa fixa com uma frase e o botão | cor de destaque |
+| Depois do post | bloco escuro de material gratuito | cor escura |
+
+Regras:
+- O CTA do meio conversa com o assunto do post ("Quer que eu monte essa parte com você?"). O do fim pede a ação principal com um detalhe concreto: prazo, vagas, datas.
+- O texto do botão diz o que acontece: "Marcar a conversa", "Ver datas no WhatsApp", "Quero o checklist". Nunca "Saiba mais".
+- No máximo 2 CTAs dentro do texto. Mais que isso vira anúncio e atrapalha a leitura.
+- Use `<aside>` com `aria-label` para o Google entender que o bloco não faz parte do artigo.
+- O CTA usa o mesmo botão do site (pílula com círculo e seta).
 
 ## 3. Normas de SEO (checar em todas as páginas)
 
@@ -104,8 +122,9 @@ Referência de mercado conferida: escoladeseo.com/blog. Ela tem material gratuit
 3. Busca e 404 estão com `noindex`?
 4. O post tem BlogPosting, BreadcrumbList e (se houver) FAQPage válidos?
 5. O sitemap lista home, blog, posts e categorias com `lastmod`?
-6. Os alts descrevem a foto de verdade? Nenhuma capa repetida entre posts?
-7. Funciona no celular sem rolagem lateral?
-8. O link "Blog" está no menu e no rodapé do site?
-9. O repositório tem README e `.gitignore`, sem segredos?
-10. Clarity, títulos e negócio local foram feitos ou estão listados como próximo passo?
+6. Tem CTA no meio e no fim do texto, além da lateral e do material gratuito?
+7. Os alts descrevem a foto de verdade? Nenhuma capa repetida entre posts?
+8. Funciona no celular sem rolagem lateral?
+9. O link "Blog" está no menu e no rodapé do site?
+10. O repositório tem README e `.gitignore`, sem segredos?
+11. Clarity, títulos e negócio local foram feitos ou estão listados como próximo passo?

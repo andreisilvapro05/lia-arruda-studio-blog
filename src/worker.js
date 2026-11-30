@@ -99,7 +99,7 @@ ${o.articleMeta || ""}
 <link rel="preload" href="/assets/fonts/creato-regular.woff2" as="font" type="font/woff2" crossorigin>
 ${o.preloadImage ? `<link rel="preload" as="image" href="${esc(o.preloadImage)}" fetchpriority="high">` : ""}
 <link rel="stylesheet" href="/assets/css/style.css?v=7">
-<link rel="stylesheet" href="/assets/css/blog.css?v=1">
+<link rel="stylesheet" href="/assets/css/blog.css?v=2">
 ${jsonld}
 </head>
 <body class="blog-page">
@@ -283,6 +283,13 @@ async function post(env, url, slug) {
   const faq = [];
   const faqSec = content.split(/<h2[^>]*>Perguntas frequentes<\/h2>/i)[1];
   if (faqSec) for (const m of faqSec.split(/<h2/)[0].matchAll(/<h3>(.*?)<\/h3>\s*<p>(.*?)<\/p>/gs)) faq.push({ q: m[1].replace(/<[^>]+>/g, ""), a: m[2].replace(/<[^>]+>/g, "") });
+  // CTAs ao longo do texto: um depois do 2º h2 e um no fim do texto (antes das perguntas frequentes)
+  const CTA_MEIO = `<aside class="incta" aria-label="Agende uma conversa"><p class="incta__t">Quer que eu monte essa parte com você?</p><p>Na conversa de pauta, de 20 minutos e por vídeo, a gente decide roupa, lista de fotos e onde cada uma vai ser usada.</p><a class="btn btn--sm" href="${WA}">Marcar a conversa ${ARROW}</a></aside>`;
+  const CTA_FIM = `<aside class="incta incta--fim" aria-label="Agende seu ensaio"><p class="incta__t">Pronta para fazer o seu ensaio?</p><p>Agenda de dezembro com 6 datas abertas. Responda no WhatsApp e eu mando os horários.</p><a class="btn btn--sm" href="${WA}">Ver datas no WhatsApp ${ARROW}</a></aside>`;
+  let h2n = 0;
+  let body2 = content.replace(/<h2 /g, (m) => (++h2n === 3 ? CTA_MEIO + m : m));
+  if (h2n < 3) body2 = body2.replace(/(<\/p>)/, "$1" + CTA_MEIO);
+  body2 = /<h2[^>]*>Perguntas frequentes/i.test(body2) ? body2.replace(/(<h2[^>]*>Perguntas frequentes)/i, CTA_FIM + "$1") : body2 + CTA_FIM;
   const updated = p.updated_at.slice(0, 10) !== p.published_at.slice(0, 10);
   const crumbs = [{ name: "Início", href: "/" }, { name: "Blog", href: "/blog" }, { name: p.cat_name, href: `/blog/categoria/${p.cat_slug}` }, { name: p.title, href: `/blog/${p.slug}` }];
   const share = encodeURIComponent(canonical);
@@ -305,7 +312,7 @@ async function post(env, url, slug) {
   <div class="bwrap bwrap--post">
     <div class="post__main">
       ${toc.length > 2 ? `<nav class="toc" aria-label="Neste artigo"><p class="toc__h">Neste artigo</p><ol>${toc.map((x) => `<li><a href="#${x.id}">${x.t}</a></li>`).join("")}</ol></nav>` : ""}
-      <div class="prose" itemprop="articleBody">${content}</div>
+      <div class="prose" itemprop="articleBody">${body2}</div>
       ${tags.length ? `<div class="post__tags"><p class="sr">Tags</p><ul class="tags">${tags.map((t) => `<li><a href="/blog/tag/${t.slug}" rel="tag">${esc(t.name)}</a></li>`).join("")}</ul></div>` : ""}
       <div class="share"><p>Compartilhe</p>
         <a href="https://wa.me/?text=${shareT}%20${share}" target="_blank" rel="noopener">WhatsApp</a>
