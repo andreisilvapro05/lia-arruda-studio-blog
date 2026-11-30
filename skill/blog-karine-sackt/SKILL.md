@@ -64,18 +64,57 @@ Regras:
 - Use `<aside>` com `aria-label` para o Google entender que o bloco não faz parte do artigo.
 - O CTA usa o mesmo botão do site (pílula com círculo e seta).
 
+## 2.2 Experiência de leitura (UX)
+
+- **Barra de progresso** de 4px no topo, na cor dos botões, só na página do post. Atualize pelo scroll com `passive: true`.
+- **Botão fixo no celular** (até 1000px), no mesmo padrão do dock do site: só aparece depois que o topo do post sai da tela e some quando o bloco de material gratuito entra, para não aparecerem dois CTAs juntos. Quando estiver escondido, use `aria-hidden` e `tabindex=-1`.
+- **Sumário** só quando o post tem 3 ou mais h2. Se quiser sumário fixo no desktop, ele vai na lateral, nunca dentro da coluna do texto (ali ele cobre o artigo).
+- **Texto:** de 60 a 75 caracteres por linha, corpo de 18 a 19px, entrelinha 1.7, parágrafos de até 4 ou 5 frases e intertítulo a cada 200 a 300 palavras.
+- **Área de toque:** 44px nos botões, filtros, paginação e compartilhar; pelo menos 36px nas tags, com espaço entre elas.
+- **Teclado:** `:focus-visible` com contorno de 2px na cor dos botões, link "Pular para o conteúdo" e o botão de busca com `aria-label`.
+- **Contraste:** 4.5:1 no texto. Texto de apoio em `--muted`, nunca num cinza mais claro.
+- **Movimento:** respeite `prefers-reduced-motion`. Zoom de 3% na imagem do card no hover, e nada além disso.
+- **Velocidade:** imagem principal em menos de 2,5 s (LCP). Use `preload` com `fetchpriority="high"` na capa, carregue no card a versão de 600px e não na de 1000, e use fontes WOFF2 com `font-display: swap`.
+- **Busca:** campo com `required minlength="2"`, contagem de resultados e sugestão de termos quando não achar nada.
+- **404** com status real, busca e últimos artigos.
+
+## 2.3 Diretrizes visuais da Karine (valem para o blog)
+
+- Mesmas fontes, tokens de cor, cabeçalho e rodapé do site. O blog não pode parecer um tema à parte.
+- **Celular: a foto vem antes do texto** nos blocos de foto com texto.
+- Cada categoria tem uma cor (`tone`) usada na etiqueta. A cor de ação aparece só nos botões, e os CTAs dentro do texto usam as cores de bloco da marca (azul no meio, manteiga no fim).
+- Etiquetas e filtros em pílula, botão em pílula com círculo e seta (o mesmo do site), sem emoji de seta em link.
+- Títulos na serifada com tracking negativo e corpo na sem serifa.
+- Se o blog tiver carrossel (posts relacionados, por exemplo), ele roda sozinho no celular e dá para arrastar com o dedo e com o mouse, pausando no toque.
+- Foto de capa precisa combinar com o tema do post e com o tratamento das outras. Nada de banco de imagens óbvio, e nenhuma capa repetida.
+
+## 2.4 O que costuma dar errado (revisar sempre)
+
+- Texto alternativo escrito sem abrir a foto, descrevendo algo que não está nela.
+- Pasta de deploy sem as imagens do blog (só tinha as fotos da home), o que dá erro 404 nas capas.
+- Consulta SQL montada com `LIMIT` duas vezes ou comentário `--`, o que quebra o número de parâmetros no D1.
+- Sumário ou elemento fixo cobrindo o texto.
+- Mais de 2 CTAs dentro do texto, ou CTA fixo aparecendo junto do bloco final.
+- Número inventado no CTA ("6 datas abertas") que ninguém atualiza. Use dado real ou tire.
+- Página de tag com 1 post indexada (conteúdo fino).
+- Canonical apontando para um domínio diferente do que está no ar.
+- Post muito curto (menos de 1 minuto de leitura) com sumário e FAQ: parece enchimento.
+
 ## 3. Normas de SEO (checar em todas as páginas)
 
 - HTML gerado no servidor. Nada de conteúdo que só aparece com JavaScript.
 - `title` com até cerca de 60 caracteres e `meta description` de 120 a 160, únicos por página. O post usa `seo_title`/`seo_description` quando existirem. Página 2 ou mais leva "(página N)" no title.
-- `canonical` absoluto em todas as páginas. A busca aponta para `/blog/busca`, sem o `q`.
+- `canonical` absoluto em todas as páginas. O `rel=prev/next` da paginação é ignorado pelo Google: mantenha-o, mas cada página 2, 3 etc. precisa ter canonical próprio (nunca apontando para a página 1). A busca aponta para `/blog/busca`, sem o `q`.
 - `robots`: `index, follow, max-image-preview:large`. Busca, 404 e tags com menos de 2 posts ficam com `noindex, follow` ou fora do sitemap.
 - Um h1 por página e h2/h3 em ordem. Os h2 do post ganham `id` para o sumário.
-- JSON-LD: `BlogPosting` (headline, description, image, datePublished, dateModified, author Person com url, publisher com logo, mainEntityOfPage, articleSection, keywords, wordCount), `BreadcrumbList`, `FAQPage` (gerado dos h3 com pergunta dentro da seção "Perguntas frequentes"), `Blog`/`CollectionPage` nas listas e `ProfilePage` no autor.
+- JSON-LD: `BlogPosting` (headline, description, image, datePublished, dateModified, author Person com url, publisher com logo, mainEntityOfPage, articleSection, keywords, wordCount), `BreadcrumbList`, `FAQPage` (gerado dos h3 com pergunta dentro da seção "Perguntas frequentes"; desde 7/5/2026 o Google não mostra mais o resultado especial de FAQ, mas a marcação continua válida e ajuda a entender a página, e a pergunta precisa estar visível no texto), `Blog`/`CollectionPage` nas listas e `ProfilePage` no autor.
 - Open Graph completo, `og:type=article`, `article:published_time`, `modified_time`, `section` e `tag`.
 - `<link rel="alternate" type="application/rss+xml">` no head.
 - Imagens: `alt` que descreve **o que aparece de verdade na foto** (abra a imagem antes de escrever), `width`/`height`, `fetchpriority="high"` na capa e `loading="lazy"` no resto.
-- Links internos no texto entre posts relacionados.
+- Links internos no texto entre posts relacionados (2 a 3 por post), com texto do link descritivo e nunca "clique aqui".
+- Imagem do Open Graph com pelo menos 1200px de largura.
+- Slug curto, sem data e sem acento. Se o slug mudar, crie um redirecionamento 301 do endereço antigo.
+- Post agendado: `published_at` no futuro fica fora da lista, do sitemap e do feed até a data chegar.
 - `robots.txt` com a linha `Sitemap:` apontando para o domínio publicado.
 - Se o site existe em dois domínios, defina um principal e use os canonicals de forma consistente.
 
@@ -122,9 +161,17 @@ Regras:
 3. Busca e 404 estão com `noindex`?
 4. O post tem BlogPosting, BreadcrumbList e (se houver) FAQPage válidos?
 5. O sitemap lista home, blog, posts e categorias com `lastmod`?
-6. Tem CTA no meio e no fim do texto, além da lateral e do material gratuito?
-7. Os alts descrevem a foto de verdade? Nenhuma capa repetida entre posts?
-8. Funciona no celular sem rolagem lateral?
-9. O link "Blog" está no menu e no rodapé do site?
-10. O repositório tem README e `.gitignore`, sem segredos?
-11. Clarity, títulos e negócio local foram feitos ou estão listados como próximo passo?
+6. Barra de progresso, botão fixo no celular, foco visível e áreas de toque de 44px?
+7. Tem CTA no meio e no fim do texto, além da lateral e do material gratuito?
+8. Os alts descrevem a foto de verdade? Nenhuma capa repetida entre posts?
+9. Funciona no celular sem rolagem lateral?
+10. O link "Blog" está no menu e no rodapé do site?
+11. O repositório tem README e `.gitignore`, sem segredos?
+12. Clarity, títulos e negócio local foram feitos ou estão listados como próximo passo?
+
+## Fontes da pesquisa (nov/2026)
+
+- Google Search Central, dados estruturados de FAQ: https://developers.google.com/search/docs/appearance/structured-data/faqpage
+- Fim do resultado especial de FAQ: https://www.seroundtable.com/google-drops-faq-rich-results-41298.html
+- UX de leitura (barra de progresso, sumário): https://pravinkumar.co/blog/webflow-blog-post-layout-readability-2026 e https://www.siegemedia.com/creation/unique-blog-design
+- Referência de mercado: https://escoladeseo.com/blog/

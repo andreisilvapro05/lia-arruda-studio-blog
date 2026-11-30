@@ -157,3 +157,18 @@
 .prose .incta__t { font-family: var(--serif); font-size: clamp(1.5rem, 2.4vw, 1.9rem); line-height: 1.05; letter-spacing: -0.04em; }
 .prose .incta .btn { margin-top: 6px; text-decoration: none; }
 .post__tags { margin-top: var(--s4); }
+
+/* barra de progresso de leitura */
+.progress { position: fixed; inset: 0 0 auto; height: 4px; z-index: 60; pointer-events: none; }
+.progress span { display: block; height: 100%; background: var(--earth); transform: scaleX(0); transform-origin: left; }
+
+/* CTA fixo no celular: aparece depois do topo do post e some antes do bloco final */
+.bdock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--cream); border-top: 1px solid var(--rule); transform: translateY(110%); transition: transform .3s ease-out; }
+.bdock.is-on { transform: none; }
+@media (min-width: 1000px) { .bdock { display: none; } }
+
+/* área de toque mínima */
+.catnav a, .pager a, .pager span, .share a, .share button { min-height: 44px; display: inline-flex; align-items: center; }
+.tags a { min-height: 36px; display: inline-flex; align-items: center; }
+:where(.blog-page) a:focus-visible, :where(.blog-page) button:focus-visible, .sbox input:focus-visible { outline: 2px solid var(--earth); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .bdock, .pcard__img img { transition: none; } }

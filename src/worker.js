@@ -99,7 +99,7 @@ ${o.articleMeta || ""}
 <link rel="preload" href="/assets/fonts/creato-regular.woff2" as="font" type="font/woff2" crossorigin>
 ${o.preloadImage ? `<link rel="preload" as="image" href="${esc(o.preloadImage)}" fetchpriority="high">` : ""}
 <link rel="stylesheet" href="/assets/css/style.css?v=7">
-<link rel="stylesheet" href="/assets/css/blog.css?v=2">
+<link rel="stylesheet" href="/assets/css/blog.css?v=4">
 ${jsonld}
 </head>
 <body class="blog-page">
@@ -349,7 +349,8 @@ ${related.length ? `<section class="related" aria-labelledby="rel-h"><h2 id="rel
 <meta property="article:modified_time" content="${iso(p.updated_at)}">
 <meta property="article:section" content="${esc(p.cat_name)}">
 ${tags.map((t) => `<meta property="article:tag" content="${esc(t.name)}">`).join("\n")}`;
-  const script = `<script>document.querySelectorAll(".js-copy").forEach(function(b){b.addEventListener("click",function(){navigator.clipboard.writeText(b.dataset.url).then(function(){b.textContent="Link copiado";setTimeout(function(){b.textContent="Copiar link"},2000)})})});</script>`;
+  const dock = `<div class="progress" aria-hidden="true"><span></span></div><div class="bdock" aria-hidden="true"><a class="btn btn--block" href="${WA}" tabindex="-1">Marcar a conversa de pauta ${ARROW}</a></div>`;
+  const script = dock + `<script>(function(){var b=document.querySelector(".progress span"),d=document.querySelector(".bdock"),a=document.querySelector(".prose"),h=document.querySelector(".post__head");function u(){var r=a.getBoundingClientRect(),t=r.height-innerHeight*.6,p=Math.min(1,Math.max(0,-r.top/(t>0?t:1)));b.style.transform="scaleX("+p+")";var on=h.getBoundingClientRect().bottom<0&&document.querySelector(".lead").getBoundingClientRect().top>innerHeight;d.classList.toggle("is-on",on);d.setAttribute("aria-hidden",!on);d.querySelector("a").tabIndex=on?0:-1}addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()})();</script><script>document.querySelectorAll(".js-copy").forEach(function(b){b.addEventListener("click",function(){navigator.clipboard.writeText(b.dataset.url).then(function(){b.textContent="Link copiado";setTimeout(function(){b.textContent="Copiar link"},2000)})})});</script>`;
   return html(layout({
     origin, section: "blog", canonical, ogType: "article",
     title: `${p.seo_title || p.title} | ${SITE}`, description: p.seo_description || p.excerpt,
