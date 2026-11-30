@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lia-arruda-studio.fysilabdigital.workers.dev/sitemap.xml
